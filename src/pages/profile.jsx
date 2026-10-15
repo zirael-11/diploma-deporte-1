@@ -1,9 +1,13 @@
+import { useDispatch, useSelector } from 'react-redux';
+import { logoutUser } from '../slices/authSlice';
 import { useShopTranslation } from '../i18n/useShopTranslation';
 import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { api, GUEST } from '../api';
+import { api } from '../api';
 
-function Profile({ currentUser, setCurrentUser }) {
+function Profile() {
+  const dispatch = useDispatch();
+  const currentUser = useSelector(state => state.auth.currentUser);
   const { t, productText, formatMoney } = useShopTranslation();
   const [usersList, setUsersList] = useState([]);
   const [error, setError] = useState('');
@@ -12,15 +16,15 @@ function Profile({ currentUser, setCurrentUser }) {
     setLoading(true);
     setError('');
     try { setUsersList(await api('/users')); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(typeof err === 'string' ? err : err.message); }
     finally { setLoading(false); }
   };
   useEffect(() => {
     if (currentUser?.role === 'admin') loadUsers();
   }, [currentUser?.id, currentUser?.role]);
   const handleLogout = async () => {
-    try { await api('/auth/logout', { method: 'POST' }); setCurrentUser(GUEST); }
-    catch (err) { setError(err.message); }
+    try { await dispatch(logoutUser()).unwrap(); }
+    catch (err) { setError(typeof err === 'string' ? err : err.message); }
   };
   const handleDeleteUser = async (userId, userName) => {
     if (!window.confirm(t('Удалить пользователя {{name}} и его заказы?', { name: userName }))) return;
@@ -28,7 +32,7 @@ function Profile({ currentUser, setCurrentUser }) {
       await api(`/users/${encodeURIComponent(userId)}`, { method: 'DELETE' });
       setUsersList(prev => prev.filter(u => u.id !== userId));
       setError('');
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(typeof err === 'string' ? err : err.message); }
   };
   if (!currentUser?.id) return <Navigate to="/login" replace />;
 

@@ -1,6 +1,4 @@
-"""API regression checks on an isolated SQLite DB and an in-memory Redis substitute.
-Does not connect to the user's PostgreSQL database.
-"""
+
 import asyncio
 import sys
 from pathlib import Path

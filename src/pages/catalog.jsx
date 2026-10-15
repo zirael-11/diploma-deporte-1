@@ -1,9 +1,15 @@
+import { useSearchParams } from 'react-router-dom';
+import { selectClub } from '../slices/paginationSlice';
+import { clubDirectory } from '../components/clubDirectory';
+import { useCatalogState } from '../hooks/useCatalogState';
 import { useShopTranslation } from '../i18n/useShopTranslation';
 import { api } from '../api';
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux'; // 🎯 Хуки Redux
-import { fetchProducts } from '../store/productsSlice'; // 🎯 Экшен загрузки базы
+import ProductCard from '../components/ProductCard';
+import FilterOptions from '../components/FilterOptions';
+import resetIcon from '../assets/design/reset.svg';
+import { useDispatch, useSelector } from 'react-redux'; //  Хуки Redux
+import { fetchProducts } from '../store/productsSlice'; //  Экшен загрузки базы
 
 function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
   const { t, productText, formatMoney } = useShopTranslation();
@@ -14,15 +20,6 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
     const [newClub, setNewClub] = useState('');
     const [newPrice, setNewPrice] = useState('');
     const [newImage, setNewImage] = useState('spainfuria2026.png');
-
-    // Состояния для модального окна редактирования и просмотра товара
-    const [selectedProduct, setSelectedProduct] = useState(null);
-    const [editTitle, setEditTitle] = useState('');
-    const [editPrice, setEditPrice] = useState('');
-    const [editDescription, setEditDescription] = useState('');
-    const [modalSize, setModalSize] = useState('M');
-    const [isEditing, setIsEditing] = useState(false);
-    const [saving, setSaving] = useState(false);
 
     const handleCreateProduct = async (e) => {
         e.preventDefault();
@@ -56,7 +53,7 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
     };
 
     const mainCategories = ['Все', 'Форма сборных', 'Форма по клубам', 'Бутсы', 'Мячи'];
-    const countriesList = ['Испания', 'Германия', 'Англия', 'Франция', 'Италия', 'Россия'];
+    const countriesList = ['Испания', 'Германия', 'Англия', 'Франция', 'Италия', 'Россия', 'Бразилия', 'Португалия', 'Норвегия'];
     const clubLeagues = {
         'Испания': ['Реал Мадрид', 'Барселона', 'Севилья', 'Атлетико Мадрид', 'Жирона'],
         'Англия': ['Арсенал', 'Челси', 'Манчестер Юнайтед', 'Манчестер Сити'],
@@ -66,8 +63,8 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
     };
 
     const allClubs = Object.values(clubLeagues).flat();
-    const typesList = ['Домашняя', 'Гостевая', 'Тренировочная', 'Специальная коллекция'];
-    const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
+    const typesList = ['Домашняя', 'Гостевая', 'Тренировочная', 'Специальная коллекция', 'Вратарская'];
+    const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021', '1998'];
     const sizesList = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
     const priceRanges = [
         { label: 'Все цены', min: 0, max: 99999 },
@@ -75,18 +72,34 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
     ];
 
     // ПОДКЛЮЧАЕМ СТЭЙТ-МЕНЕДЖЕР REDUX И УДАЛЯЕМ СТАТИЧЕСКИЙ MOCKDB
-    const [productsList, setProductsList] = useState([]);
-    const [selectedMainCat, setSelectedMainCat] = useState('Все');
-    const [selectedCountries, setSelectedCountries] = useState([]);
-    const [selectedClubs, setSelectedClubs] = useState([]);
-    const [selectedTypes, setSelectedTypes] = useState([]);
-    const [selectedYears, setSelectedYears] = useState([]);
-    const [selectedSizes, setSelectedSizes] = useState([]);
-    const [selectedPriceRange, setSelectedPriceRange] = useState(0);
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 9;
+    const [catalogState, setCatalogField] = useCatalogState();
+    const selectedMainCat = catalogState.selectedMainCat;
+    const setSelectedMainCat = value => setCatalogField('selectedMainCat', value);
+    const selectedCountries = catalogState.selectedCountries;
+    const setSelectedCountries = value => setCatalogField('selectedCountries', value);
+    const selectedClubs = catalogState.selectedClubs;
+    const setSelectedClubs = value => setCatalogField('selectedClubs', value);
+    const selectedTypes = catalogState.selectedTypes;
+    const setSelectedTypes = value => setCatalogField('selectedTypes', value);
+    const selectedYears = catalogState.selectedYears;
+    const setSelectedYears = value => setCatalogField('selectedYears', value);
+    const selectedSizes = catalogState.selectedSizes;
+    const setSelectedSizes = value => setCatalogField('selectedSizes', value);
+    const selectedPriceRange = catalogState.selectedPriceRange;
+    const setSelectedPriceRange = value => setCatalogField('selectedPriceRange', value);
+    const currentPage = catalogState.currentPage;
+    const setCurrentPage = value => setCatalogField('currentPage', value);
+    const itemsPerPage = catalogState.itemsPerPage;
 
     const dispatch = useDispatch();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const linkedClub = searchParams.get('club');
+    useEffect(() => {
+        const club = clubDirectory.find(item => item.id === linkedClub);
+        if (club && !(selectedMainCat === 'Форма по клубам' && selectedClubs.includes(club.name) && selectedCountries.includes(club.country))) {
+            dispatch(selectClub({ name: club.name, country: club.country }));
+        }
+    }, [linkedClub, dispatch]);
     const { items: reduxProducts, status: productsStatus, error: productsError } = useSelector((state) => state.products);
 
     // Загружаем товары из PostgreSQL через экшен Redux
@@ -96,13 +109,7 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
         }
     }, [productsStatus, dispatch]);
 
-    // Синхронизируем локальный массив фильтрации маркетплейса с базой данных
-    useEffect(() => {
-        if (reduxProducts) {
-            setProductsList(reduxProducts);
-        }
-    }, [reduxProducts]);
-    const handleAddProductToCartBackend = product => addToCart?.(product);
+    const productsList = reduxProducts;
     const handleDeleteProduct = async (e, id) => {
         e.stopPropagation();
         if (!window.confirm(t("Удалить товар из каталога?"))) return;
@@ -112,34 +119,13 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
         } catch (err) { alert(err.message); }
     };
 
-    const handleOpenEditModal = (product) => {
-        setIsEditing(false);
-        setSelectedProduct(product);
-        setEditTitle(product.title);
-        setEditPrice(String(product.price_num));
-        setEditDescription(product.description || '');
-    };
-
-    const handleSaveChanges = async () => {
-        const price = Number(editPrice.replace(/\s/g, '').replace(',', '.'));
-        if (!Number.isFinite(price) || price < 0) return alert(t("Укажите корректную цену"));
-        setSaving(true);
-        try {
-            await api(`/products/${encodeURIComponent(selectedProduct.id)}`, {
-                method: 'PATCH', body: JSON.stringify({ title: editTitle, price_num: price, description: editDescription }),
-            });
-            dispatch(fetchProducts());
-            setSelectedProduct(null);
-        } catch (err) { alert(err.message); }
-        finally { setSaving(false); }
-    };
-
     const toggleFilter = (item, list, setList) => {
         setList(list.includes(item) ? list.filter(i => i !== item) : [...list, item]);
     };
 
     const handleResetFilters = () => {
-        setSelectedMainCat('Все'); setSelectedCountries([]); setSelectedClubs([]); setSelectedTypes([]); setSelectedYears([]); setSelectedSizes([]);
+        setSearchParams({}, { replace: true });
+        setSelectedMainCat('Все'); setSelectedCountries([]); setSelectedClubs([]); setSelectedTypes([]); setSelectedYears([]); setSelectedSizes([]); setSelectedPriceRange(0); setCurrentPage(1);
     };
 
     // Логика пагинации страниц каталога
@@ -154,10 +140,14 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
         return true;
     });
 
+    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+    useEffect(() => {
+        if (productsStatus === 'succeeded') setCatalogField('currentPage', page => Math.min(page, Math.max(totalPages, 1)));
+    }, [totalPages, productsStatus, setCatalogField]);
+
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = filteredProducts.slice(indexOfFirstItem, indexOfLastItem);
-    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
 
     return (
         <div className="catalog-page-container flex-layout-catalog">
@@ -191,28 +181,14 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
                 {(selectedMainCat === 'Все' || selectedMainCat === 'Форма сборных' || selectedMainCat === 'Форма по клубам') && (
                     <div className="sidebar-filter-section">
                         <h4>{t("СТРАНЫ")}</h4>
-                        <div className="filter-options-list scrollable-options">
-                            {countriesList.map(country => (
-                                <label key={country} className="filter-checkbox-label">
-                                    <input type="checkbox" checked={selectedCountries.includes(country)} onChange={() => toggleFilter(country, selectedCountries, setSelectedCountries)} />
-                                    <span className="custom-checkbox"></span> {t(country)}
-                                </label>
-                            ))}
-                        </div>
+                        <FilterOptions items={countriesList} selected={selectedCountries} onChange={item => toggleFilter(item, selectedCountries, setSelectedCountries)} />
                     </div>
                 )}
 
                 {(selectedMainCat === 'Все' || selectedMainCat === 'Форма по клубам') && (
                     <div className="sidebar-filter-section">
                         <h4>{t("КЛУБЫ")}</h4>
-                        <div className="filter-options-list scrollable-options">
-                            {allClubs.map(club => (
-                                <label key={club} className="filter-checkbox-label">
-                                    <input type="checkbox" checked={selectedClubs.includes(club)} onChange={() => toggleFilter(club, selectedClubs, setSelectedClubs)} />
-                                    <span className="custom-checkbox"></span> {t(club)}
-                                </label>
-                            ))}
-                        </div>
+                        <FilterOptions items={allClubs} selected={selectedClubs} onChange={item => toggleFilter(item, selectedClubs, setSelectedClubs)} />
                     </div>
                 )}
                 <div className="sidebar-filter-section">
@@ -229,36 +205,22 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
 
                 <div className="sidebar-filter-section">
                     <h4>{t("ГОД ВЫПУСКА")}</h4>
-                    <div className="filter-options-list">
-                        {yearsList.map(year => (
-                            <label key={year} className="filter-checkbox-label">
-                                <input type="checkbox" checked={selectedYears.includes(year)} onChange={() => toggleFilter(year, selectedYears, setSelectedYears)} />
-                                <span className="custom-checkbox"></span> {year}
-                            </label>
-                        ))}
-                    </div>
+                    <FilterOptions items={yearsList} selected={selectedYears} onChange={item => toggleFilter(item, selectedYears, setSelectedYears)} />
                 </div>
 
                 <div className="sidebar-filter-section">
                     <h4>{t("РАЗМЕР")}</h4>
-                    <div className="filter-options-list">
-                        {sizesList.map(size => (
-                            <label key={size} className="filter-checkbox-label">
-                                <input type="checkbox" checked={selectedSizes.includes(size)} onChange={() => toggleFilter(size, selectedSizes, setSelectedSizes)} />
-                                <span className="custom-checkbox"></span> {size}
-                            </label>
-                        ))}
-                    </div>
+                    <FilterOptions items={sizesList} selected={selectedSizes} onChange={item => toggleFilter(item, selectedSizes, setSelectedSizes)} />
                 </div>
 
-                <button className="reset-all-filters-btn-premium" onClick={handleResetFilters}>{t("Сбросить фильтры")}</button>
+                <button className="reset-all-filters-btn-premium" onClick={handleResetFilters}><img src={resetIcon} alt="" width="16" height="16" />{t("Сбросить фильтры")}</button>
             </aside>
 
             <div className="catalog-main-content-right">
                 <div className="catalog-results-counter">{t("Найдено позиций:")} <strong>{filteredProducts.length}</strong></div>
 
                 {currentUser?.role === 'admin' && (
-                    <form onSubmit={handleCreateProduct} style={{ backgroundColor: '#1e1e1e', padding: '20px', marginBottom: '20px', borderRadius: '10px' }}>
+                    <form className="catalog-admin-form" onSubmit={handleCreateProduct} style={{ backgroundColor: '#1e1e1e', padding: '20px', marginBottom: '20px', borderRadius: '10px' }}>
                         <h3 style={{ color: '#e67e22', margin: '0 0 15px 0' }}>{t("ДОБАВЛЕНИЕ НОВОГО ТОВАРА")}</h3>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '15px' }}>
                             <div>
@@ -282,123 +244,27 @@ function Catalog({ favorites = [], toggleFavorite, addToCart, currentUser }) {
                 )}
 
                 <div className="products-grid-container grid-4-columns">
-                    {currentItems.map(p => {
-                        const isFav = favorites.some(f => f.id === p.id);
-                        return (
-                            <div key={p.id} className="product-item-card" onClick={() => handleOpenEditModal(p)}>
-                                <div className="product-card-image-wrapper">
-                                    {p.badge && <span className="product-card-badge">{p.badge}</span>}
-                                    <button onClick={(e) => { e.stopPropagation(); toggleFavorite(p); }} className={`product-card-fav-btn ${isFav ? 'active' : ''}`}>
-                                        {isFav ? '❤️' : '🤍'}
-                                    </button>
-                                    <img
-                                        src={p.image.includes('/') ? p.image : `/images/${p.image || 'spainfuria2026.png'}`}
-                                        className="product-item-img"
-                                        alt={productText(p, 'title')}
-                                        onMouseEnter={(e) => { if(p.image_hover) e.currentTarget.src = p.image_hover.includes('/') ? p.image_hover : `/images/${p.image_hover}`; }}
-                                        onMouseLeave={(e) => { e.currentTarget.src = p.image.includes('/') ? p.image : `/images/${p.image || 'spainfuria2026.png'}`; }}
-                                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/spainfuria2026.png'; }}
-                                    />
-                                </div>
-                                <div className="product-card-info-content">
-                                    <span className="product-card-category-tag">{t(p.main_category || '')} {p.club ? `| ${t(p.club)}` : ''}</span>
-                                    <h4 className={`product-card-item-title ${currentUser?.role === 'admin' ? 'admin' : ''}`}>{productText(p, 'title')}</h4>
-                                    <div className="product-card-price-row">
-                                        <span className="product-card-current-price">{formatMoney(p.price_num ?? p.priceNum)}</span>
-                                        <button className="product-card-buy-btn" onClick={(e) =>  { e.stopPropagation(); handleAddProductToCartBackend(p); }}>
-                                            {t("ДОБАВИТЬ В КОРЗИНУ")}
-                                        </button>
-                                    </div>
-                                    {currentUser?.role === 'admin' && (
-                                        <div style={{ display: 'flex', gap: '5px', marginTop: '10px' }}>
-                                            <button className="edit-product-button" onClick={e => { e.stopPropagation(); handleOpenEditModal(p); setIsEditing(true); }}>{t("РЕДАКТИРОВАТЬ")}</button>
-                                            <button onClick={(e) => { e.stopPropagation(); handleDeleteProduct(e, p.id); }} style={{ flex: 1, padding: '4px', background: '#c0392b', color: 'var(--text-main)', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '11px' }}>{t("УДАЛИТЬ ИЗ БАЗЫ")}</button>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        );
-                    })}
+                    {currentItems.map(product => <ProductCard key={product.id} product={product}
+                        isFavorite={favorites.some(item => item.id === product.id)} toggleFavorite={toggleFavorite}
+                        addToCart={addToCart} isAdmin={currentUser?.role === 'admin'} onDelete={handleDeleteProduct} />)}
                 </div>
+                {productsStatus === 'succeeded' && filteredProducts.length === 0 && <p className="catalog-empty">{t('По выбранным фильтрам товаров нет')}</p>}
 
                 {totalPages > 1 && (
-                    <div className="pagination-wrapper" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '30px' }}>
-                        <button type="button" onClick={() => { setCurrentPage(prev => Math.max(prev - 1, 1)); window.scrollTo(0, 0); }} disabled={currentPage === 1} style={{ padding: '10px 20px', backgroundColor: currentPage === 1 ? '#222' : '#e67e22', color: 'var(--text-main)', border: 'none', borderRadius: '5px', cursor: 'pointer' }}>{t("Назад")}</button>
-                        <span style={{ fontWeight: 'bold', fontSize: '16px', color: 'var(--text-main)' }}>{t("Страница")} {currentPage} {t('из')} {totalPages}</span>
-                        <button type="button" onClick={() => { setCurrentPage(prev => Math.min(prev + 1, totalPages)); window.scrollTo(0, 0); }} disabled={currentPage === totalPages} style={{ padding: '10px 20px', backgroundColor: currentPage === totalPages ? '#222' : '#e67e22', color: 'var(--text-main)', border: 'none', borderRadius: '5px', cursor: 'pointer' }}>{t("Вперед")}</button>
-                    </div>
+                    <nav className="pagination-wrapper" aria-label={t('Пагинация каталога')}>
+                        <button type="button" onClick={() => { setCurrentPage(1); window.scrollTo(0, 0); }} disabled={currentPage === 1}>{t('В начало')}</button>
+                        <button type="button" onClick={() => { setCurrentPage(prev => Math.max(prev - 1, 1)); window.scrollTo(0, 0); }} disabled={currentPage === 1}>{t('Назад')}</button>
+                        <span className="pagination-position" aria-live="polite" aria-atomic="true">{t('Страница')} {currentPage} {t('из')} {totalPages}</span>
+                        <button type="button" onClick={() => { setCurrentPage(prev => Math.min(prev + 1, totalPages)); window.scrollTo(0, 0); }} disabled={currentPage === totalPages}>{t('Вперед')}</button>
+                        <button type="button" onClick={() => { setCurrentPage(totalPages); window.scrollTo(0, 0); }} disabled={currentPage === totalPages}>{t('В конец')}</button>
+                    </nav>
                 )}
             </div>
 
-            {selectedProduct && (
-                <div className="modal-backdrop-premium" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }} onClick={() => setSelectedProduct(null)}>
-                    {/* ЧИСТЫЙ ТЕГ БЕЗ ЖЕСТКИХ JS-РЕФОВ И ЦВЕТОВ*/}
-                    <div className="product-info-modal-card" onClick={(e) => e.stopPropagation()}>
-                        <button className="modal-close-btn" onClick={() => setSelectedProduct(null)}>✕</button>
 
-                        <div className="modal-product-layout">
-
-                            {/* Левая колонка для картинки */}
-                            <div className="modal-product-media">
-                                <Link to={`/product/${selectedProduct.id}`} onClick={() => setSelectedProduct(null)} style={{ display: 'block', width: '100%' }}>
-                                    <img
-                                        src={selectedProduct.image.includes('/') ? selectedProduct.image : `/images/${selectedProduct.image}`}
-                                        alt={productText(selectedProduct, 'title')}
-                                        className="modal-main-img"
-                                    />
-                                </Link>
-                            </div>
-
-                            {/* Правая колонка с текстом и кнопками */}
-                            <div className="modal-product-details">
-                                <span className="modal-category-tag">{t(selectedProduct.main_category || '')}</span>
-
-                                <Link to={`/product/${selectedProduct.id}`} onClick={() => setSelectedProduct(null)} style={{ textDecoration: 'none', color: 'inherit' }}>
-                                    <h4 className="modal-product-title">{productText(selectedProduct, 'title')}</h4>
-                                </Link>
-
-                                <div className="modal-price-box">
-                                    <span className="modal-current-price">{formatMoney(selectedProduct.price_num ?? selectedProduct.priceNum)}</span>
-                                </div>
-
-                                {currentUser?.role === 'admin' && <button className="edit-product-button" onClick={() => setIsEditing(value => !value)}>
-                                  {isEditing ? t("Закрыть редактирование") : t("Редактировать товар")}
-                                </button>}
-                                {isEditing && currentUser?.role === 'admin' && <form className="product-edit-form" onSubmit={e => { e.preventDefault(); handleSaveChanges(); }}>
-                                  <label>{t("Название")}<input value={editTitle} onChange={e => setEditTitle(e.target.value)} required maxLength={255} /></label>
-                                  <label>{t("Цена, ₽")}<input type="number" min="0" step="0.01" value={editPrice} onChange={e => setEditPrice(e.target.value)} required /></label>
-                                  <label>{t("Описание")}<textarea value={editDescription} onChange={e => setEditDescription(e.target.value)} maxLength={500} /></label>
-                                  <button type="submit" disabled={saving}>{saving ? t("Сохранение…") : t("Сохранить в базе")}</button>
-                                </form>}
-                                <div className="modal-description-block">
-                                    <p>{productText(selectedProduct, 'description')}</p>
-                                </div>
-
-                                <div className="modal-size-selector-block">
-                                    <h5>{t("ВЫБЕРИТЕ РАЗМЕР:")}</h5>
-                                    <div style={{ display: 'flex', gap: '6px' }}>
-                                        {sizesList.map(sz => (
-                                            <button
-                                                key={sz}
-                                                onClick={() => setModalSize(sz)}
-                                                className={`modal-size-btn ${modalSize === sz ? 'active' : ''}`}
-                                            >
-                                                {sz}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <button className="modal-action-buy-btn" onClick={() => { addToCart(selectedProduct, modalSize); setSelectedProduct(null); }}>
-                                    {t("ДОБАВИТЬ В КОРЗИНУ")}
-                                </button>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
 export default Catalog;
+
+/*САМАЯ ужасная СТРАНИЦА БЛЯЯЯ*/

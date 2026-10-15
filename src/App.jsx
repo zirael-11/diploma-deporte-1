@@ -1,19 +1,20 @@
+import ClubShowcase from './components/ClubShowcase';
+import { checkSession } from './slices/authSlice';
+import LockerRoom from './components/LockerRoom';
+import { Link } from 'react-router-dom';
+import ProductCard from './components/ProductCard';
 import LangSwitcher from './components/LangSwitcher';
 import { useShopTranslation } from './i18n/useShopTranslation';
 import React, { useState, useEffect } from 'react';
 import './styles/main.scss';
 import BannerSlider from './components/BannerSlider';
 import { setShopping, resetShopping } from './store/shoppingSlice';
-import { api, GUEST } from './api';
+import { api } from './api';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchProducts } from './store/productsSlice';
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Checkout from './pages/Checkout';
-import frame1 from './assets/images/frame1.png';
-import frame2 from './assets/images/frame2.png';
-import frame3 from './assets/images/frame3.png';
-import frame4 from './assets/images/frame4.png';
-import frame5 from './assets/images/frame5.png';
+import { getBannersForLanguage } from './components/bannerImages';
 
 import ball from './assets/icons/ball.svg';
 import cart from './assets/icons/cart.svg';
@@ -36,23 +37,22 @@ import Register from './pages/Register';
 
 function App() {
   const { t, productText, formatMoney } = useShopTranslation();
-  const banners = [frame1, frame2, frame3, frame4, frame5];
+  const language = useSelector(state => state.language.currentLanguage);
+  const banners = getBannersForLanguage(language);
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('deporteTheme') !== 'light');
   useEffect(() => { localStorage.setItem('deporteTheme', isDarkMode ? 'dark' : 'light'); }, [isDarkMode]);
   const { favorites, cart: cartItems, ready: shoppingReady } = useSelector(state => state.shopping);
   const [toast, setToast] = useState({ isVisible: false, message: '' });
-  const [currentUser, setCurrentUser] = useState(GUEST);
-  const [authReady, setAuthReady] = useState(false);
+  const { currentUser, ready: authReady, error: sessionError } = useSelector(state => state.auth);
   const [authError, setAuthError] = useState('');
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const dispatch = useDispatch();
   const products = useSelector(state => state.products.items);
   useEffect(() => {
     dispatch(fetchProducts());
     localStorage.removeItem('currentUser');
-    api('/auth/me').then(setCurrentUser).catch(err => {
-      if (err.status !== 401) setAuthError(err.message);
-    }).finally(() => setAuthReady(true));
+    dispatch(checkSession());
   }, [dispatch]);
 
   const [shoppingBusy, setShoppingBusy] = useState(false);
@@ -143,6 +143,7 @@ function App() {
     return (
       <div className="home-page-wrapper">
         <BannerSlider banners={banners} />
+        <ClubShowcase />
 
         <section className="home-popular-section">
           <div className="section-title-container">
@@ -151,26 +152,8 @@ function App() {
           </div>
 
           <div className="home-products-grid">
-            {popularProducts.map((p) => {
-              const isFav = favorites.some(f => f.id === p.id);
-              return (
-                <div key={p.id} className="home-product-card" onClick={() => navigate('/catalog')}>
-                  <div className="home-card-image-wrapper">
-                    <button className={`product-card-fav-btn ${isFav ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); toggleFavorite(p); }}>❤</button>
-                    <img src={p.image} alt={productText(p, 'title')} className="home-item-img main-img" />
-                    <img src={p.imageHover} alt={productText(p, 'title')} className="home-item-img hover-img" />
-                  </div>
-                  <div className="home-card-info">
-                    <span className="home-card-tag">{p.category}</span>
-                    <h4 className="home-card-title">{productText(p, 'title')}</h4>
-                    <div className="home-card-footer">
-                      <span className="home-card-price">{formatMoney(p.priceNum)}</span>
-                      <button className="home-card-buy-btn" onClick={(e) => { e.stopPropagation(); addToCart(p, 'M'); }}>🛒</button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {popularProducts.map(product => <ProductCard key={product.id} product={product}
+              isFavorite={favorites.some(item => item.id === product.id)} toggleFavorite={toggleFavorite} addToCart={addToCart} />)}
           </div>
 
           {/* БЕГУЩАЯ СТРОКА С КРИЧАЛКАМИ ДЛЯ ДИПЛОМА DEPORTE (БЕСКОНЕЧНАЯ) */}
@@ -188,6 +171,7 @@ function App() {
             </button>
           </div>
         </section>
+        <LockerRoom />
       </div>
     );
   };
@@ -199,15 +183,12 @@ function App() {
         <div className="toast-message-text">{toast.message}</div>
       </div>
 
-      <header className="main-header">
+      <header className={`main-header ${pathname === '/' ? 'main-header-home' : ''}`}>
         <div className="header-left">
+          <Link to="/" className="brand-logo" aria-label="DEPORTE">
+            <img src={ball} alt="" width="28" height="28" /><span>DEPORTE</span>
+          </Link>
           <button className="catalog-btn" onClick={() => navigate('/catalog')}>{t("☰ КАТАЛОГ")}</button>
-        </div>
-        <div className="header-center" style={{ display: 'flex', justifyContent: 'center', flexGrow: 1 }}>
-          <div className="brand-logo" onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', margin: '0 auto' }}>
-            <img src={ball} alt={t("Мяч")} style={{ width: '26px', height: '26px', filter: 'var(--icon-filter)' }} />
-            <span style={{ fontWeight: 900, letterSpacing: '1px' }}>DEPORTE</span>
-          </div>
         </div>
         <div className="header-right">
           <LangSwitcher />
@@ -239,23 +220,23 @@ function App() {
             <img src={cart} alt={t("Корзина")} className="custom-icon" />
             {totalCartCount > 0 && <span className="cart-badge">{totalCartCount}</span>}
           </button>
-          <button className="theme-toggle-btn" onClick={() => setIsDarkMode(!isDarkMode)}><img src={isDarkMode ? sunIcon : moonIcon} alt={t("Тема")} className="custom-icon theme-icon-img" /></button>
+          <button aria-label={t("Тема")} aria-pressed={isDarkMode} className="theme-toggle-btn" onClick={() => setIsDarkMode(!isDarkMode)}><img src={isDarkMode ? sunIcon : moonIcon} alt={t("Тема")} className="custom-icon theme-icon-img" /></button>
         </div>
       </header>
       <div className="page-content-wrapper">
-        {authError && <p className="auth-error" role="alert">{authError}</p>}
+        {(authError || sessionError) && <p className="auth-error" role="alert">{authError || sessionError}</p>}
         <Routes>
           <Route path="/" element={HomePage()} />
           <Route path="/catalog" element={<Catalog favorites={favorites} toggleFavorite={toggleFavorite} addToCart={addToCart} currentUser={currentUser} />} />
           <Route path="/favorites" element={<Favorites favorites={favorites} toggleFavorite={toggleFavorite} addToCart={addToCart} />} />
           <Route path="/cart" element={<Cart cartItems={cartItems} updateCartItem={updateCartItem} busy={shoppingBusy} />} />
-          <Route path="/product/:id" element={<ProductPage addToCart={addToCart} />} />
+          <Route path="/product/:id" element={<ProductPage addToCart={addToCart} currentUser={currentUser} />} />
                   <Route
           path="/checkout"
-          element={<Checkout cartItems={cartItems} clearCart={clearCart} currentUser={currentUser} setCurrentUser={setCurrentUser} />} />
-          <Route path="/profile" element={!authReady ? <p>{t("Проверка сессии…")}</p> : !currentUser.id ? <Navigate to="/login" replace /> : <Profile currentUser={currentUser} setCurrentUser={setCurrentUser} />} />
+          element={<Checkout cartItems={cartItems} clearCart={clearCart} />} />
+          <Route path="/profile" element={!authReady ? <p>{t("Проверка сессии…")}</p> : !currentUser.id ? <Navigate to="/login" replace /> : <Profile />} />
         {/* ПУТИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ И РЕГИСТРАЦИИ */}
-          <Route path="/login" element={<Login setCurrentUser={setCurrentUser} />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
         </Routes>

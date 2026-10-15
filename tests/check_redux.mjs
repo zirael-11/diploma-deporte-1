@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+const memoryStorage = () => {
+  const data = new Map();
+  return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+};
+globalThis.localStorage = memoryStorage();
+globalThis.sessionStorage = memoryStorage();
+sessionStorage.setItem('deporteCatalogState', JSON.stringify({ selectedCountries: ['Италия'], currentPage: 2 }));
+const server = await createServer({ configFile: './vite.preview.config.js', server: { middlewareMode: true } });
+try {
+  const { store } = await server.ssrLoadModule('/src/store/store.js');
+  const auth = await server.ssrLoadModule('/src/slices/authSlice.js');
+  const page = await server.ssrLoadModule('/src/slices/paginationSlice.js');
+  assert.equal(store.getState().pagination.currentPage, 2);
+  assert.deepEqual(store.getState().pagination.selectedCountries, ['Италия']);
+  store.dispatch(page.setFilter({field:'selectedTypes',value:['Домашняя']}));
+  assert.equal(store.getState().pagination.currentPage, 1);
+  store.dispatch(page.setPage(2));
+  assert.equal(JSON.parse(sessionStorage.getItem('deporteCatalogState')).currentPage, 2);
+  store.dispatch(page.setPage(-5));
+  assert.equal(store.getState().pagination.currentPage, 2);
+  store.dispatch(page.resetCatalog());
+  assert.deepEqual(store.getState().pagination.selectedCountries, []);
+  assert.equal(store.getState().pagination.currentPage, 1);
+  const respond = (status, body) => { globalThis.fetch = async () => new Response(JSON.stringify(body), {status}); };
+  respond(401,{detail:'Unauthenticated'});
+  await store.dispatch(auth.checkSession()).unwrap();
+  assert.equal(store.getState().auth.ready, true);
+  assert.equal(store.getState().auth.error, null);
+  assert.equal(store.getState().auth.currentUser.id, undefined);
+  respond(401,{detail:'Wrong password'});
+  await assert.rejects(async () => store.dispatch(auth.loginUser({username:'test',password:'bad'})).unwrap());
+  assert.equal(store.getState().auth.loginStatus,'failed');
+  assert.equal(store.getState().auth.currentUser.id, undefined);
+  const admin={id:'test-admin',name:'Admin',role:'admin'};
+  respond(200,admin);
+  await store.dispatch(auth.loginUser({username:'test',password:'test'})).unwrap();
+  assert.deepEqual(store.getState().auth.currentUser,admin);
+  assert.equal(store.getState().auth.error,null);
+  // A slow startup request must not replace a newly authenticated user.
+  store.dispatch(auth.checkSession.pending('slow-check',undefined));
+  store.dispatch(auth.setAuthenticatedUser({id:'guest-checkout',name:'New user',role:'user'}));
+  store.dispatch(auth.checkSession.fulfilled({name:'Гость',role:'guest'},'slow-check',undefined));
+  assert.equal(store.getState().auth.currentUser.id,'guest-checkout');
+  respond(500,{detail:'Unavailable'});
+  await assert.rejects(async () => store.dispatch(auth.logoutUser()).unwrap());
+  assert.equal(store.getState().auth.currentUser.id,'guest-checkout');
+  respond(200,{status:'ok'});
+  await store.dispatch(auth.logoutUser()).unwrap();
+  assert.equal(store.getState().auth.currentUser.id,undefined);
+  console.log('PASS: restored pagination, filter reset, persistence, guest session, login failure/success, guest checkout adoption, stale request protection, logout failure/success.');
+} finally { await server.close(); }

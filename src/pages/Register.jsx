@@ -29,7 +29,7 @@ function Register() {
       setError(err.message);
     }
   };
-
+/*шел меясяц работы над дипломом,пью колу и прописываю регистрацию*/
   return (
     <div style={{ padding: '140px 40px', color: 'var(--text-main)', maxWidth: '450px', margin: '0 auto' }}>
       <div style={{ backgroundColor: 'var(--surface)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>

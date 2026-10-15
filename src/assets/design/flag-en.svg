@@ -1,0 +1,15 @@
+<svg width="22" height="16" viewBox="0 0 22 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="22" height="16" rx="2" fill="white"/>
+<mask id="mask0_52_4487" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="16">
+<rect width="22" height="16" rx="2" fill="white"/>
+</mask>
+<g mask="url(#mask0_52_4487)">
+<rect width="22" height="16" fill="#0A17A7"/>
+<path d="M24.1787 0.235352L16.7559 5.33301H22V10.667H16.7559L24.1787 15.7646L23.0068 17.5332L13.6191 11.085V17.0664H8.38086V11.085L-1.00781 17.5332L-2.17969 15.7646L5.24316 10.667H0V5.33301H5.24316L-2.17969 0.235352L-1.00781 -1.5332L8.38086 4.91406V-1.06641H13.6191V4.91406L23.0068 -1.5332L24.1787 0.235352Z" fill="white"/>
+<path d="M14.668 5.06566L24.6193 -1.6001" stroke="#DB1F35" stroke-width="0.666667" stroke-linecap="round"/>
+<path d="M15.7246 10.9581L24.6455 17.0803" stroke="#DB1F35" stroke-width="0.666667" stroke-linecap="round"/>
+<path d="M6.2896 5.04849L-3.01562 -1.33667" stroke="#DB1F35" stroke-width="0.666667" stroke-linecap="round"/>
+<path d="M7.29886 10.8839L-3.01562 17.8484" stroke="#DB1F35" stroke-width="0.666667" stroke-linecap="round"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 9.6H9.42857V16H12.5714V9.6H22V6.4H12.5714V0H9.42857V6.4H0V9.6Z" fill="#E6273E"/>
+</g>
+</svg>

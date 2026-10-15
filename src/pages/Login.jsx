@@ -1,11 +1,14 @@
 import { useShopTranslation } from '../i18n/useShopTranslation';
-import { api } from '../api';
+import { useDispatch, useSelector } from 'react-redux';
+import { loginUser } from '../slices/authSlice';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-
-function Login({ setCurrentUser }) {
+/*кароч не забыть про redux thunk и подчить эту форму фхода*/
+function Login() {
   const { t, productText, formatMoney } = useShopTranslation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const busy = useSelector(state => state.auth.loginStatus === 'loading');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,12 +22,11 @@ function Login({ setCurrentUser }) {
     }
 
     try {
-      const user = await api('/auth/login', { method: 'POST', body: JSON.stringify({ username: email, password }) });
-      setCurrentUser(user);
+      await dispatch(loginUser({ username: email, password })).unwrap();
       navigate('/profile'); // Улетаем в личный кабинет
 
     } catch (err) {
-      setError(err.message);
+      setError(typeof err === 'string' ? err : err.message);
     }
   };
 
@@ -46,7 +48,7 @@ function Login({ setCurrentUser }) {
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={{ width: '100%', padding: '12px', backgroundColor: 'var(--surface-alt)', border: '1px solid var(--border-color)', color: 'var(--text-main)', borderRadius: '6px' }} />
           </div>
 
-          <button type="submit" style={{ width: '100%', padding: '15px', backgroundColor: '#e67e22', color: 'var(--text-main)', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
+          <button type="submit" disabled={busy} style={{ width: '100%', padding: '15px', backgroundColor: '#e67e22', color: 'var(--text-main)', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
             {t("ВОЙТИ ➔")}
           </button>
         </form>
@@ -60,3 +62,5 @@ function Login({ setCurrentUser }) {
 }
 
 export default Login;
+
+/*вроде закончила,а вроде проверь потом*/

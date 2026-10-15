@@ -1,9 +1,13 @@
+import { useDispatch, useSelector } from 'react-redux';
+import { setAuthenticatedUser } from '../slices/authSlice';
 import { useShopTranslation } from '../i18n/useShopTranslation';
 import { api } from '../api';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-function Checkout({ cartItems = [], clearCart, currentUser, setCurrentUser }) {
+function Checkout({ cartItems = [], clearCart }) {
+  const dispatch = useDispatch();
+  const currentUser = useSelector(state => state.auth.currentUser);
   const { t, productText, formatMoney } = useShopTranslation();
   const navigate = useNavigate();
 
@@ -48,7 +52,7 @@ function Checkout({ cartItems = [], clearCart, currentUser, setCurrentUser }) {
       setOrderNumber(order.number);
       setIsSubmitted(true);
       clearCart();
-      if (order.user) { setCredentials(order.credentials); setCurrentUser(order.user); }
+      if (order.user) { setCredentials(order.credentials); dispatch(setAuthenticatedUser(order.user)); }
     } catch (err) { alert(err.message); }
     finally { setLoading(false); }
   };
