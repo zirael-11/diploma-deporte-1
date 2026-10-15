@@ -1,3 +1,5 @@
+#эта страница меня заебала
+
 import json
 import os
 import secrets

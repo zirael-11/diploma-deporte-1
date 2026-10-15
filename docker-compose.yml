@@ -17,7 +17,7 @@ services:
       backend:
         condition: service_healthy
 
-  # # 2. СЕРВИС БАЗЫ ДАННЫХ POSTGRESQL (DATABASE)
+  # # 2. СЕРВИС БАЗЫ ДАННЫХ POSTGRESQL (DATABASE) (господи я устала это писать)
   database:
     image: postgres:14-alpine3.23
     container_name: deporte-database
@@ -39,7 +39,7 @@ services:
       retries: 5
       start_period: 10s
 
-  # # 3. СЕРВИС FASTAPI БЭКЕНДА (BACKEND)
+  # # 3. СЕРВИС FASTAPI БЭКЕНДА (BACKEND если что)
   backend:
     build:
       context: ./backend
@@ -91,7 +91,7 @@ services:
       - ./backend/app:/app/app
       - ./backend/alembic.ini:/app/alembic.ini
       - ./backend/migrations:/app/migrations
-    # Ждем, пока контейнер базы данных полностью поднимется и начнет принимать подключения
+    # Ждем, пока контейнер базы данных полностью поднимется и начнет принимать подключения (я заебалась ждать)
     depends_on:
       database:
         condition: service_healthy
@@ -99,7 +99,7 @@ services:
     command: poetry run alembic upgrade head
     networks:
       - deporte_network
- # # 5. ВЫСОКОПРОИЗВОДИТЕЛЬНЫЙ КЭШ REDIS ДЛЯ ХРАНЕНИЯ СЕССИЙ АВТОРИЗАЦИИ
+ # # 5. ВЫСОКОПРОИЗВОДИТЕЛЬНЫЙ КЭШ REDIS ДЛЯ ХРАНЕНИЯ СЕССИЙ АВТОРИЗАЦИИ (больше букв нет)
   redis:
     image: redis:alpine3.23
     container_name: deporte-redis

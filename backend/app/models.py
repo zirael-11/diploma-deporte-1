@@ -14,7 +14,7 @@ class UserRole(str, enum.Enum):
     USER = "user"
     GUEST = "guest"
 
-# --- МОДЕЛЬ ТОВАРА---
+#МОДЕЛЬ ТОВАРА
 class Product(Base):
     __tablename__ = "products"
     __table_args__ = (
@@ -22,7 +22,7 @@ class Product(Base):
         {"schema": "catalog"}
     )
 
-    # Строковые ID совместимы с существующей базой; новые значения — UUID в виде строк.
+    # Строковые ID совместимы с существующей базой; новые значения  UUID в виде строк.
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
 
     title: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -32,7 +32,7 @@ class Product(Base):
     year: Mapped[str] = mapped_column(String(10), nullable=False)
     type: Mapped[str] = mapped_column(String(100), nullable=False)
 
-    #Цена через точный финансовый тип Decimal
+    #Цена через точный финансовый тип Decimal (бесимал бл)
     price_num: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     price_str: Mapped[str] = mapped_column(String(50), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
@@ -55,7 +55,7 @@ class Product(Base):
     )
 
 
-# ---МОДЕЛЬ ПОЛЬЗОВАТЕЛЯ ---
+# МОДЕЛЬ ПОЛЬЗОВАТЕЛЯ БЯЛЯЛЯЛЛЯЛЯ
 class User(Base):
     __tablename__ = "users"
     __table_args__ = ({"schema": "catalog"})
@@ -108,3 +108,5 @@ class Favorite(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id: Mapped[str] = mapped_column(ForeignKey("catalog.users.id", ondelete="CASCADE"), nullable=False)
     product_id: Mapped[str] = mapped_column(ForeignKey("catalog.products.id", ondelete="CASCADE"), nullable=False)
+
+#я устала :(

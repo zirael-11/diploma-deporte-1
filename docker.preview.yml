@@ -1,5 +1,6 @@
 services:
   # # 1. СЕРВИС ОБРАТНОГО ПРОКСИ-СЕРВЕРА NGINX (WEB-SERVER)
+  # # другие варианты запуска и НЕ ДАЙ БОГ ЗАПУСТИШЬ ВСЕ ТРИ ОДНОВРЕМЕННО
   web-server:
     image: nginx:latest
     container_name: deporte-preview-web-server

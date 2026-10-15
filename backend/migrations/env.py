@@ -4,7 +4,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 
-# Импортируем метаданные твоих моделей футболок и пользователей
+# Импортирую блять метаданные моделей футболок и пользователей
 import app.models as models
 from app.core.config import settings
 
