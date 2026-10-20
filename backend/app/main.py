@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from decimal import Decimal
 
 import redis.asyncio as redis
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pwdlib import PasswordHash
 from sqlalchemy import delete, or_, select
@@ -16,6 +16,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.core.database import get_async_db
+from app.core.errors import (BadRequestError, UnauthorizedError, ForbiddenError,
+                             NotFoundError, ConflictError, InvalidDataError,
+                             register_error_handlers)
 from app.schemas.user import (UserCreateRequest, UserLogin, UserResponse,
                               ProductCreate, ProductUpdate, OrderCreate, GuestOrderCreate, CartWrite, FavoriteWrite, ShoppingImport)
 
@@ -46,6 +49,7 @@ async def lifespan(app):
     await redis_client.aclose()
 
 app = FastAPI(title="DEPORTE API", lifespan=lifespan)
+register_error_handlers(app)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
@@ -54,12 +58,12 @@ async def current_user(request: Request, db: AsyncSession = Depends(get_async_db
     user_id = await redis_client.get(f"session:{token}") if token else None
     user = await db.get(models.User, user_id) if user_id else None
     if not user or not user.is_active:
-        raise HTTPException(401, "Войдите в аккаунт")
+        raise UnauthorizedError("Войдите в аккаунт")
     return user
 
 async def admin_user(user=Depends(current_user)):
     if user.role != "admin":
-        raise HTTPException(403, "Недостаточно прав")
+        raise ForbiddenError("Недостаточно прав")
     return user
 
 async def start_session(user, request, response):
@@ -75,11 +79,11 @@ async def start_session(user, request, response):
 async def register(data: UserCreateRequest, db: AsyncSession = Depends(get_async_db)):
     username, email = data.username.strip(), data.email.strip().lower()
     if not username or "@" not in email or email.startswith("@") or email.endswith("@"):
-        raise HTTPException(422, "Укажите логин и корректный email")
+        raise InvalidDataError("Укажите логин и корректный email")
     existing = await db.scalar(select(models.User).where(or_(models.User.username == username,
                                                             models.User.email == email)))
     if existing:
-        raise HTTPException(409, "Логин или email уже зарегистрирован")
+        raise ConflictError("Логин или email уже зарегистрирован")
     user = models.User(username=username, email=email, name=(data.name or username).strip() or username,
                        password=password_hash.hash(data.password), role="user")
     db.add(user)
@@ -87,7 +91,7 @@ async def register(data: UserCreateRequest, db: AsyncSession = Depends(get_async
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        raise HTTPException(409, "Логин или email уже зарегистрирован")
+        raise ConflictError("Логин или email уже зарегистрирован")
     return user_response(user)
 
 @app.post("/auth/login", response_model=UserResponse)
@@ -110,7 +114,7 @@ async def login(data: UserLogin, request: Request, response: Response,
                 user.password = password_hash.hash(data.password)
                 await db.commit()
     if not valid:
-        raise HTTPException(401, "Неверный логин/email или пароль")
+        raise UnauthorizedError("Неверный логин/email или пароль")
     await start_session(user, request, response)
     return user_response(user)
 
@@ -145,9 +149,9 @@ async def users(admin=Depends(admin_user), db: AsyncSession = Depends(get_async_
 async def delete_user(user_id: str, admin=Depends(admin_user), db: AsyncSession = Depends(get_async_db)):
     user = await db.get(models.User, user_id)
     if not user:
-        raise HTTPException(404, "Пользователь не найден")
+        raise NotFoundError("Пользователь не найден")
     if user.role == "admin":
-        raise HTTPException(400, "Удаление администратора запрещено")
+        raise BadRequestError("Удаление администратора запрещено")
     await db.delete(user)
     await db.commit()
     return {"status": "success"}
@@ -168,7 +172,7 @@ async def create_product(data: ProductCreate, admin=Depends(admin_user), db: Asy
 async def update_product(product_id: str, data: ProductUpdate, admin=Depends(admin_user), db: AsyncSession = Depends(get_async_db)):
     product = await db.get(models.Product, product_id)
     if not product:
-        raise HTTPException(404, "Товар не найден")
+        raise NotFoundError("Товар не найден")
     for key, value in data.model_dump().items():
         setattr(product, key, value)
     product.price_str = f"{data.price_num:,.2f}".replace(",", " ") + " ₽"
@@ -179,7 +183,7 @@ async def update_product(product_id: str, data: ProductUpdate, admin=Depends(adm
 async def delete_product(product_id: str, admin=Depends(admin_user), db: AsyncSession = Depends(get_async_db)):
     product = await db.get(models.Product, product_id)
     if not product:
-        raise HTTPException(404, "Товар не найден")
+        raise NotFoundError("Товар не найден")
     await db.delete(product)
     await db.commit()
     return {"status": "success"}
@@ -205,7 +209,7 @@ async def shopping(user=Depends(current_user), db: AsyncSession = Depends(get_as
 
 async def set_cart_item(user, db, product_id, size, quantity, merge=False):
     if not await db.get(models.Product, product_id):
-        raise HTTPException(404, "Товар больше не существует")
+        raise NotFoundError("Товар больше не существует")
     item = await db.scalar(select(models.CartItem).where(models.CartItem.user_id == user.id,
                           models.CartItem.product_id == product_id, models.CartItem.selected_size == size))
     if quantity == 0:
@@ -225,7 +229,7 @@ async def write_cart(data: CartWrite, user=Depends(current_user), db: AsyncSessi
 
 async def set_favorite(user, db, product_id, enabled):
     if not await db.get(models.Product, product_id):
-        raise HTTPException(404, "Товар больше не существует")
+        raise NotFoundError("Товар больше не существует")
     favorite = await db.scalar(select(models.Favorite).where(models.Favorite.user_id == user.id,
                                models.Favorite.product_id == product_id))
     if enabled and not favorite:
@@ -259,7 +263,7 @@ async def order_contents(data, db):
     for item in data.items:
         product = await db.get(models.Product, item.product_id)
         if not product:
-            raise HTTPException(400, "В корзине есть товар, которого больше нет в каталоге")
+            raise BadRequestError("В корзине есть товар, которого больше нет в каталоге")
         total += product.price_num * item.quantity
         items.append({"product_id": product.id, "title": product.title, "size": item.size,
                       "quantity": item.quantity, "price": str(product.price_num)})
@@ -284,9 +288,9 @@ async def guest_order(data: GuestOrderCreate, request: Request, response: Respon
                       db: AsyncSession = Depends(get_async_db)):
     email = data.email.strip().lower()
     if "@" not in email or email.startswith("@") or email.endswith("@"):
-        raise HTTPException(422, "Укажите корректный email")
+        raise InvalidDataError("Укажите корректный email")
     if await db.scalar(select(models.User).where(models.User.email == email)):
-        raise HTTPException(409, "Этот email уже зарегистрирован. Войдите в аккаунт, чтобы оформить заказ.")
+        raise ConflictError("Этот email уже зарегистрирован. Войдите в аккаунт, чтобы оформить заказ.")
     items, total = await order_contents(data, db)
     password = data.password or secrets.token_urlsafe(12)
     username = "buyer_" + secrets.token_hex(6)
@@ -304,6 +308,6 @@ async def guest_order(data: GuestOrderCreate, request: Request, response: Respon
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        raise HTTPException(409, "Email уже зарегистрирован. Войдите в аккаунт.")
+        raise ConflictError("Email уже зарегистрирован. Войдите в аккаунт.")
     return {**order_response(order), "user": user_response(user),
             "credentials": {"email": email, "username": username, "password": password}}

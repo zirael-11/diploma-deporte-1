@@ -1,3 +1,5 @@
+import Forbidden from './pages/Forbidden';
+import NotFound from './pages/NotFound';
 import ClubShowcase from './components/ClubShowcase';
 import { checkSession } from './slices/authSlice';
 import LockerRoom from './components/LockerRoom';
@@ -46,6 +48,11 @@ function App() {
   const { currentUser, ready: authReady, error: sessionError } = useSelector(state => state.auth);
   const [authError, setAuthError] = useState('');
   const navigate = useNavigate();
+  useEffect(() => {
+    const showForbidden = () => navigate('/403', { replace: true });
+    window.addEventListener('deporte:forbidden', showForbidden);
+    return () => window.removeEventListener('deporte:forbidden', showForbidden);
+  }, [navigate]);
   const { pathname } = useLocation();
   const dispatch = useDispatch();
   const products = useSelector(state => state.products.items);
@@ -239,6 +246,8 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
+          <Route path="/403" element={<Forbidden />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
     </div>

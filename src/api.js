@@ -18,6 +18,9 @@ export async function api(path, options = {}) {
       : typeof detail === 'string' ? detail : i18n.t('Ошибка сервера ({{status}})', { status: response.status });
     const error = new Error(i18n.t(message, { defaultValue: message }));
     error.status = response.status;
+    if (response.status === 403 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('deporte:forbidden'));
+    }
     throw error;
   }
   return data;
