@@ -9,7 +9,7 @@ from app.england_seed import PRODUCTS as ENGLAND
 from app.russia_seed import PRODUCTS as RUSSIA
 
 COUNTRY_PRODUCTS = (SPAIN, GERMANY, ITALY, ENGLAND, RUSSIA)
-# These five cards are already inserted by 01-deporte.sql on a fresh database.
+# These five original cards are included by app.seed_catalog before the other products.
 INITIAL_PRODUCT_IDS = {'1', '2', '3', '4', '5'}
 
 def demo_products():

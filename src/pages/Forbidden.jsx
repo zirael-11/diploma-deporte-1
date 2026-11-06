@@ -23,12 +23,25 @@ function RefereeScene({ label }) {
       <rect x="179" y="153" width="23" height="22" rx="10" fill="#f3c6a8" />
       <path d="M184 180l7 20 6-20" fill="none" strokeWidth="2" />
       <rect x="186" y="199" width="15" height="9" rx="4" fill="#627181" />
-      <g className="referee-card-arm">
-        <path d="M217 183q35-8 40-35v-43" fill="none" stroke="#f3c6a8" strokeWidth="20" />
-        <path d="M216 173l16-10 10 19-17 12" fill="#ffe08b" />
-        <rect x="239" y="47" width="37" height="53" rx="8" fill="#f36c76" />
-        <path d="M247 59v19" stroke="#ffb7bd" strokeWidth="4" />
-        <circle cx="257" cy="105" r="11" fill="#f3c6a8" />
+      {/* Плечо и локоть вращаются отдельно вокруг своих суставов. */}
+      <g transform="translate(216 184)">
+        <g className="referee-card-arm">
+          <path d="M0 0L24-28" fill="none" stroke="#2b3544" strokeWidth="23" />
+          <path d="M0 0L24-28" fill="none" stroke="#f3c6a8" strokeWidth="18" />
+          <path d="M-8-5q6-10 14-13l15 15L7 9z" fill="#ffe08b" />
+          <g transform="translate(24 -28)">
+            <g className="referee-card-forearm">
+              <path d="M0 0V-57" fill="none" stroke="#2b3544" strokeWidth="23" />
+              <path d="M0 0V-57" fill="none" stroke="#f3c6a8" strokeWidth="18" />
+              <path d="M-7-2q7 4 14 0" fill="none" stroke="#d9a88a" strokeWidth="2" />
+              <rect x="-18" y="-127" width="36" height="53" rx="5" fill="#f36c76" />
+              <path d="M-10-117v18" stroke="#ffb7bd" strokeWidth="3" />
+              <path d="M-8-55v-17q0-5 4-5h14q5 0 5 5v12q0 8-8 10H0q-8 0-8-5z" fill="#f3c6a8" />
+              <path d="M-8-66q-5-7-1-10 3-2 6 2l5 5" fill="#f8d3b8" />
+              <path d="M3-75v6m6-6v6" fill="none" stroke="#d9a88a" strokeWidth="1.5" />
+            </g>
+          </g>
+        </g>
       </g>
       <circle cx="148" cy="125" r="10" fill="#f3c6a8" />
       <circle cx="232" cy="125" r="10" fill="#f3c6a8" />
@@ -84,7 +97,7 @@ function RefereeScene({ label }) {
       <ellipse cx="420" cy="150" rx="6" ry="7" fill="#8c5d57" strokeWidth="2" />
     </g>
     <g className="card-surprise-lines" fill="none" stroke="#f36c76" strokeWidth="4" strokeLinecap="round">
-      <path d="M292 73l14-5m-17-12 9-12m-23-3 2-15" />
+      <path d="M276 57l12-4m-17-9 8-10m-22-4 1-12" />
     </g>
   </svg>;
 }

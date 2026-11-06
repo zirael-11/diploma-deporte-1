@@ -1,7 +1,7 @@
 import auth from '../slices/authSlice';
 import pagination, { catalogStorageKey } from '../slices/paginationSlice';
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
-import products from './productsSlice';
+import { productsApi } from './productsApi';
 import shopping from './shoppingSlice';
 import language, { setLanguage } from '../slices/languageSlice';
 import i18n from '../i18n/index.js';
@@ -24,8 +24,8 @@ appListener.startListening({
 });
 
 export const store = configureStore({
-  reducer: { products, shopping, language, auth, pagination },
-  middleware: getDefaultMiddleware => getDefaultMiddleware().prepend(appListener.middleware),
+  reducer: { [productsApi.reducerPath]: productsApi.reducer, shopping, language, auth, pagination },
+  middleware: getDefaultMiddleware => getDefaultMiddleware().prepend(appListener.middleware).concat(productsApi.middleware),
 });
 
 /*что тут происходит и написать конспект!!!*/

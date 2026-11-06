@@ -16,6 +16,5 @@ export function getQuizResult(answers) {
   const scores = Object.fromEntries(quizRoles.map(role => [role, 0]));
   answers.forEach(role => { scores[role] += 1; });
   const best = Math.max(...Object.values(scores));
-  // In a tie, the latest answer decides; no role gets a hidden advantage.
   return [...answers].reverse().find(role => scores[role] === best);
 }

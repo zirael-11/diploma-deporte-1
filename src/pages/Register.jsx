@@ -34,7 +34,7 @@ function Register() {
     <div style={{ padding: '140px 40px', color: 'var(--text-main)', maxWidth: '450px', margin: '0 auto' }}>
       <div style={{ backgroundColor: 'var(--surface)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
         <h2 style={{ fontSize: '26px', fontWeight: 900, marginBottom: '25px', letterSpacing: '1px', textAlign: 'center' }}>{t("РЕГИСТРАЦИЯ")}</h2>
-
+        
         {error && <div style={{ color: '#e74c3c', backgroundColor: 'rgba(231,76,60,0.1)', padding: '12px', borderRadius: '6px', marginBottom: '20px', fontSize: '14px', border: '1px solid #e74c3c' }}>{error}</div>}
 
         <form onSubmit={handleRegisterSubmit}>

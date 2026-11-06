@@ -4,6 +4,5 @@ export default defineConfig({
   plugins: [react()],
   server: { proxy: {
     '/api': { target: 'http://localhost', changeOrigin: true },
-    '/images': { target: 'http://localhost', changeOrigin: true },
   } },
 });

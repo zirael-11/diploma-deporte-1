@@ -151,7 +151,7 @@ async def run():
         assert await conn.run_sync(fill_catalog)==120
     for product in demo_products():
         for field in ['image','image_hover']:
-            assert (Path(__file__).resolve().parents[1]/'src/assets/images'/product[field]).exists(),product[field]
+            assert (Path(__file__).resolve().parents[1]/'public/images'/product[field]).exists(),product[field]
     print('PASS catalog reaches 120 real records, repeat seeding preserves count, all referenced images exist')
     await engine.dispose()
     print('ALL API CHECKS PASSED (SQLite + MemoryRedis; PostgreSQL migration not executed)')

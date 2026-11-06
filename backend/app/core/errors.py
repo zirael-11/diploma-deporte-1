@@ -1,4 +1,4 @@
-"""Общие ошибки API и два обработчика ответов для клиента."""
+"""Общие ошибки API и два обработчика ответов для клиента"""
 import logging
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 class AppError(HTTPException):
     status_code = status.HTTP_400_BAD_REQUEST
-    message = "Некорректный запрос"
+    message = "Некорректный запрос урод"
 
     def __init__(self, message: str | None = None, headers: dict[str, str] | None = None):
         self.message = message if message is not None else self.message
@@ -20,36 +20,36 @@ class AppError(HTTPException):
 
 class BadRequestError(AppError):
     status_code = status.HTTP_400_BAD_REQUEST
-    message = "Некорректный запрос"
+    message = "Некорректный запрос урод"
 
 
 class UnauthorizedError(AppError):
     status_code = status.HTTP_401_UNAUTHORIZED
-    message = "Войдите в аккаунт"
+    message = "Войдите в аккаунт ало"
 
 
 class ForbiddenError(AppError):
     status_code = status.HTTP_403_FORBIDDEN
-    message = "Недостаточно прав"
+    message = "Недостаточно прав ало"
 
 
 class NotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
-    message = "Товар не найден"
+    message = "Товар не найден епт"
 
 
 class ConflictError(AppError):
     status_code = status.HTTP_409_CONFLICT
-    message = "Такая запись уже существует"
+    message = "Такая запись уже существует епт"
 
 
 class InvalidDataError(AppError):
     status_code = 422
-    message = "Проверьте заполнение полей"
+    message = "Проверь заполнение полей лох"
 
 
 async def request_error_handler(request: Request, exc: StarletteHTTPException | RequestValidationError) -> JSONResponse:
-    """1. Ожидаемые HTTP-ошибки и ошибки проверки входящих данных."""
+    """1. Ожидаемые HTTP ошибки и ошибки проверки входящих данных"""
     if isinstance(exc, RequestValidationError):
         code = InvalidDataError.status_code
         message = InvalidDataError.message
@@ -67,7 +67,7 @@ async def request_error_handler(request: Request, exc: StarletteHTTPException | 
 
 
 async def server_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    """2. Непредвиденный сбой: подробности в журнале, клиенту понятное сообщение."""
+    """2. Непредвиденный сбой: подробности в журнале, челику понятное сообщение"""
     logger.error("Непредвиденная ошибка сервера", exc_info=(type(exc), exc, exc.__traceback__))
     message = "Не удалось выполнить запрос. Попробуйте позже."
     return JSONResponse(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

@@ -10,13 +10,13 @@ function Checkout({ cartItems = [], clearCart }) {
   const currentUser = useSelector(state => state.auth.currentUser);
   const { t, productText, formatMoney } = useShopTranslation();
   const navigate = useNavigate();
-
+  
   // Состояния формы доставки
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
-
+  
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
   const [loading, setLoading] = useState(false);
@@ -81,15 +81,15 @@ function Checkout({ cartItems = [], clearCart }) {
   return (
     <div className="checkout-page-container" style={{ padding: '120px 40px', color: 'var(--text-main)', maxWidth: '1100px', margin: '0 auto' }}>
       <h2 style={{ fontSize: '32px', fontWeight: 900, marginBottom: '40px', letterSpacing: '1px' }}>{t("ОФОРМЛЕНИЕ ЗАКАЗА")}</h2>
-
+      
       <div style={{ display: 'flex', gap: '40px' }}>
-
+        
         {/* ЛЕВАЯ ЧАСТЬ: УМНАЯ ФОРМА ДОСТАВКИ */}
         <form onSubmit={handleSubmitOrder} style={{ flex: 1, backgroundColor: 'var(--surface)', padding: '30px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
           <h3 style={{ margin: '0 0 20px 0', fontSize: '18px', color: '#e67e22', fontWeight: 'bold' }}>
             {!currentUser.id ? t("📋 ОФОРМЛЕНИЕ БЕЗ РЕГИСТРАЦИИ (АККАУНТ СОЗДАСТСЯ АВТОМАТИЧЕСКИ)") : t("📋 ДАННЫЕ ПОКУПАТЕЛЯ")}
           </h3>
-
+          
           <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', fontSize: '14px', opacity: 0.6, marginBottom: '8px' }}>{t("ФИО получателя *")}</label>
             <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder={t("Иванов Иван Иванович")} style={{ width: '100%', padding: '12px', backgroundColor: 'var(--surface-alt)', border: '1px solid var(--border-color)', color: 'var(--text-main)', borderRadius: '6px' }} required />

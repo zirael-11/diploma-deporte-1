@@ -100,7 +100,7 @@
 }
 
 
-.filter-tab-btn.main-cat-btn:hover,
+.filter-tab-btn.main-cat-btn:hover, 
 .filter-tab-btn.main-cat-btn.active {
   background-color: var(--text-main);
   color: var(--bg-main);
@@ -108,7 +108,7 @@
 }
 
 
-.filter-radio-label,
+.filter-radio-label, 
 .filter-checkbox-label {
   font-family: 'Montserrat', sans-serif !important;
   font-size: 14px !important; /* Сделали шрифт строго одного размера */
@@ -201,7 +201,7 @@
   flex-direction: row !important;
   gap: 35px;
   align-items: flex-start;
-  padding: 90px 40px 60px 40px;
+  padding: 90px 40px 60px 40px; 
   max-width: 1440px;
   margin: 0 auto;
   width: 100%;
@@ -216,8 +216,8 @@
   border-radius: 8px;
   padding: 26px;
   position: sticky !important;
-  top: 20px !important;
-  max-height: 92vh !important;
+  top: 20px !important; 
+  max-height: 92vh !important; 
   overflow-y: auto !important;
 }
 
@@ -242,10 +242,10 @@
 
 /* ПОДКЛЮЧЕНИЕ ВАШИХ SVG ИКОНОК С ТОЧНЫМИ НАЗВАНИЯМИ ИЗ ПАПКИ ICONS */
 .custom-checkbox {
-  width: 20px;
+  width: 20px; 
   height: 20px;
   display: inline-block;
-  background-image: url('../assets/icons/unchek.svg');
+  background-image: url('../assets/icons/unchek.svg'); 
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -254,8 +254,8 @@
 
 /* Эффект, когда в чекбоксе стоит галочка */
 .filter-checkbox-label input:checked ~ .custom-checkbox {
-  background-image: url('../assets/icons/normal.svg');
-  background-color: transparent !important;
+  background-image: url('../assets/icons/normal.svg'); 
+  background-color: transparent !important; 
   border-color: transparent !important;
 }
 
@@ -265,7 +265,7 @@
   width: 20px; /* Увеличила размер до 20px, чтобы они сочетались с чекбоксами */
   height: 20px;
   display: inline-block;
-  background-image: url('../assets/icons/radioempty.svg');
+  background-image: url('../assets/icons/radioempty.svg'); 
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -274,7 +274,7 @@
 
 .filter-radio-label input:checked ~ .custom-radio {
   /* Заменяем на иконку кружка с точкой */
-  background-image: url('../assets/icons/radiochecked.svg');
+  background-image: url('../assets/icons/radiochecked.svg'); 
   background-color: transparent !important; /* Убираем старую заливку */
   border-color: transparent !important;
 }
@@ -287,7 +287,7 @@
 .filter-radio-label:hover .custom-radio {
   transform: scale(1.05);
 }
-
+ 
 .filter-radio-label input {
   display: none !important;
   position: absolute;
@@ -320,7 +320,7 @@
 /* Компактная Сетка Grid по 4 товара в ряд */
 .products-grid-container {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, 1fr); 
   gap: 20px;
 }
 
@@ -351,7 +351,7 @@
   position: relative;
   width: 100%;
   height: 220px; /* ограничила высоту картинок на витрине */
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: rgba(255, 255, 255, 0.02); 
   overflow: hidden;
   display: flex;
   justify-content: center;

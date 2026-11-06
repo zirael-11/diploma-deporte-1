@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { useGetProductsQuery } from '../store/productsApi';
 import { useTranslation } from 'react-i18next';
 import { selectClub } from '../slices/paginationSlice';
 import { clubCountries, clubDirectory } from './clubDirectory';
@@ -8,7 +9,7 @@ import { clubCountries, clubDirectory } from './clubDirectory';
 export default function ClubShowcase() {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const { items: products, status } = useSelector(state => state.products);
+  const { data: products = [], isSuccess, isError } = useGetProductsQuery();
   const [country, setCountry] = useState('all');
   const [expanded, setExpanded] = useState(false);
   const sectionRef = useRef(null);
@@ -45,12 +46,12 @@ export default function ClubShowcase() {
     <div className="club-showcase-grid">
       {visible.map((club, index) => {
         const count = products.filter(product => product.main_category === 'Форма по клубам' && product.club === club.name).length;
-        const available = status === 'succeeded' && count > 0;
+        const available = isSuccess && count > 0;
         const content = <>
           <div className="club-card-top"><span>{t(club.country)}</span><span className="club-card-arrow" aria-hidden="true">↗</span></div>
           <div className="club-emblem-stage"><img src={club.emblem} alt="" loading="lazy" width="144" height="144" /></div>
           <div className="club-card-bottom"><h3>{t(club.name)}</h3>
-            <p>{available ? t('clubs.products', { count }) : t(status === 'succeeded' ? 'clubs.soon' : status === 'failed' ? 'clubs.unavailable' : 'clubs.loading')}</p>
+            <p>{available ? t('clubs.products', { count }) : t(isSuccess ? 'clubs.soon' : isError ? 'clubs.unavailable' : 'clubs.loading')}</p>
             {available && <span className="club-card-action">{t('clubs.open')} <span aria-hidden="true">→</span></span>}
           </div>
         </>;

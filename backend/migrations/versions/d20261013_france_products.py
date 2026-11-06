@@ -1,13 +1,11 @@
-"""Add four France products without changing existing merchandise."""
-from alembic import op
-from app.france_seed import add_france_products
-
+"""Reserved historical revision. Product data is loaded by app.seed_catalog."""
 revision = 'd20261013'
 down_revision = 'c20261008'
 branch_labels = depends_on = None
 
 def upgrade():
-    add_france_products(op.get_bind())
+    # Сохраняем номер старой миграции для существующих баз.
+    pass
 
 def downgrade():
     raise RuntimeError("Destructive downgrade is disabled; use a backup")

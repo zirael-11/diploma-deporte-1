@@ -1,4 +1,4 @@
-services:
+services: 
   # # 1. СЕРВИС ОБРАТНОГО ПРОКСИ-СЕРВЕРА NGINX (WEB-SERVER)
   web-server:
     image: nginx:latest
@@ -7,8 +7,7 @@ services:
       - "80:80"
     volumes:
       - ./backend/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      # ПРОБРАСЫВАЕМ ПАПКУ С КАРТИНКАМИ ВНУТРЬ КОНТЕЙНЕРА NGINX:
-      - ./src/assets/images:/usr/share/nginx/html/images:ro
+      - ./dist:/usr/share/nginx/html:ro
     networks:
       - deporte_network
     depends_on:
@@ -24,8 +23,6 @@ services:
     shm_size: 128mb
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      #Авто-запуск SQL-скрипта при старте базы
-      - ./backend/01-deporte.sql:/docker-entrypoint-initdb.d/01-deporte.sql:ro
     environment:
       - POSTGRES_USER=nika
       - POSTGRES_PASSWORD=admin
@@ -75,7 +72,7 @@ services:
       redis:
         condition: service_healthy
 
-  # # 4. АВТОМАТИЧЕСКИЙ ПЕРЕНОС МИГРАЦИЙ Alembic ПРИ СТАРТЕ ПРОЕКТА
+  # # 4. АВТОМАТИЧЕСКИЙ ПЕРЕНОС МИГРАЦИЙ Alembic ПРИ СТАРТЕ (БОЛЬШЕ БУКВ НЕТ)
   migrate:
     build:
       context: ./backend
@@ -114,6 +111,26 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+
+  # Заполняем каталог отдельно: docker compose ... run --rm seed
+  seed:
+    profiles: ["setup"]
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://nika:admin@database:5432/deporte_shop
+    volumes:
+      - ./backend/app:/app/app:ro
+    depends_on:
+      database:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: python -m app.seed_catalog
+    networks:
+      - deporte_network
 
 volumes:
   postgres_data:

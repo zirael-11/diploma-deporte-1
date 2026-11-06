@@ -24,19 +24,19 @@ class Product(Base):
 
     # Строковые ID совместимы с существующей базой; новые значения  UUID в виде строк.
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-
+    
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     main_category: Mapped[str] = mapped_column(String(100), nullable=False)
     country: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     club: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     year: Mapped[str] = mapped_column(String(10), nullable=False)
     type: Mapped[str] = mapped_column(String(100), nullable=False)
-
+    
     #Цена через точный финансовый тип Decimal (бесимал бл)
     price_num: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     price_str: Mapped[str] = mapped_column(String(50), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
-
+    
     image: Mapped[str] = mapped_column(String(255), nullable=False)
     image_hover: Mapped[str] = mapped_column(String(255), nullable=False)
 
@@ -45,7 +45,7 @@ class Product(Base):
         server_default=func.now(),
         nullable=False
     )
-
+    
     # Внедрено из класса: Поле автоматического обновления даты изменения товара
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -66,7 +66,7 @@ class User(Base):
     password: Mapped[str] = mapped_column(String(255), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(String(50), server_default=UserRole.USER.value, nullable=False)
-
+    
     is_active: Mapped[bool] = mapped_column(server_default="true", nullable=False)
     is_verified: Mapped[bool] = mapped_column(server_default="false", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -80,11 +80,11 @@ class CartItem(Base):
 
     # Строковый первичный ключ
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-
+    
     # Внешние ключи соответствуют строковым ID пользователей и товаров
     user_id: Mapped[str] = mapped_column(ForeignKey("catalog.users.id", ondelete="CASCADE"), nullable=False)
     product_id: Mapped[str] = mapped_column(ForeignKey("catalog.products.id", ondelete="CASCADE"), nullable=False)
-
+    
     # Обычные поля для количества и размера джерси маркетплейса DEPORTE
     quantity: Mapped[int] = mapped_column(server_default="1", default=1, nullable=False)
     selected_size: Mapped[str] = mapped_column(String(10), server_default="M", default="M", nullable=False)

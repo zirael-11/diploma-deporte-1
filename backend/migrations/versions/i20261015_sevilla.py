@@ -1,13 +1,11 @@
-"""Add three Sevilla products without replacing existing entries."""
-from alembic import op
-from app.sevilla_seed import add_sevilla_products
-
+"""Reserved historical revision. Product data is loaded by app.seed_catalog."""
 revision = 'i20261015'
 down_revision = 'h20261015'
 branch_labels = depends_on = None
 
 def upgrade():
-    add_sevilla_products(op.get_bind())
+    # Сохраняем номер старой миграции для существующих баз.
+    pass
 
 def downgrade():
     raise RuntimeError("Destructive downgrade is disabled; use a backup")

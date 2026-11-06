@@ -43,7 +43,7 @@ function Profile() {
         <div style={{ backgroundColor: 'var(--surface)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
           <span className="premium-cabinet-subtitle" style={{ opacity: 0.5, fontSize: '14px', textTransform: 'uppercase' }}>{t("Успешный вход в аккаунт")}</span>
           <h2 className="premium-auth-title" style={{ fontSize: '36px', fontWeight: 900, marginTop: '5px', marginBottom: '20px' }}>{currentUser.role === 'admin' ? t('Администратор') : currentUser.name}</h2>
-
+          
           <div className="premium-cabinet-badge-row" style={{ marginBottom: '30px' }}>
             <span style={{ padding: '8px 16px', backgroundColor: currentUser.role === 'admin' ? 'rgba(230, 126, 34, 0.2)' : 'rgba(46, 204, 113, 0.2)', color: currentUser.role === 'admin' ? '#e67e22' : '#2ecc71', borderRadius: '20px', fontWeight: 'bold', border: currentUser.role === 'admin' ? '1px solid #e67e22' : '1px solid #2ecc71' }}>
               {currentUser.role === 'admin' ? t("⚡ Модератор сайта") : t("👤 Авторизованный клиент")}
@@ -79,7 +79,7 @@ function Profile() {
                       <div style={{ fontSize: '14px', color: 'var(--success-text)', marginTop: '4px' }}>Email: {user.email}</div>
                       <div style={{ fontSize: '14px', color: 'var(--muted)', marginTop: '6px', fontStyle: 'italic' }}>{t("📦 Заказ:")} {t(user.order, { defaultValue: user.order })}</div>
                     </div>
-                    <button
+                    <button 
                       disabled={user.role === 'admin'}
                       onClick={() => handleDeleteUser(user.id, user.name)}
                       style={{ backgroundColor: '#e74c3c', color: 'var(--text-main)', border: 'none', padding: '10px 20px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', transition: '0.2s' }}
@@ -95,8 +95,8 @@ function Profile() {
           )}
 
           {error && <p role="alert">{error}</p>}
-          <button
-            className="premium-cabinet-logout-btn"
+          <button 
+            className="premium-cabinet-logout-btn" 
             onClick={handleLogout}
             style={{ marginTop: '40px', padding: '14px 28px', backgroundColor: 'transparent', color: '#e74c3c', border: '2px solid #e74c3c', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', transition: '0.3s' }}
             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e74c3c'; e.currentTarget.style.color = '#fff'; }}

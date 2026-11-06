@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir "poetry==$POETRY_VERSION"
 # Копируем конфигурационные файлы Poetry
 COPY pyproject.toml poetry.lock* ./
 
-# ЭТАП 2: Сборщик зависимостей (Builder)
+# ЭТАП 2: Сборщик зависимостей 
 FROM base AS builder
 # Устанавливаем готовые бинарные пакеты без долгой компиляции gcc
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev \

@@ -6,7 +6,7 @@ export function useShopTranslation() {
   const productText = (product, field = 'title') => {
     if (!product) return '';
     const key = `product.${product.id}.${field}`;
-
+  
     if (Object.hasOwn(ru, key) && product[field] === ru[key]) return t(key);
     if (field === 'title') {
       const demo = product.title?.match(/^(Домашняя|Гостевая|Тренировочная|Специальная коллекция) форма сборной (.+) \((\d{4})\)$/);
@@ -22,6 +22,6 @@ export function useShopTranslation() {
   return { t, productText, formatMoney };
 }
 
-//Это пользовательский hook, который объединяет перевод интерфейса,
-//перевод данных товаров и форматирование цен, чтобы не повторять эту логику на каждой странице!!
+//Это пользовательский hook, который объединяет перевод интерфейса, 
+//перевод данных товаров и форматирование цен, чтобы не повторять эту логику на каждой странице!! 
 //ника не тупим (проверить дома конст и ифы!!!!)

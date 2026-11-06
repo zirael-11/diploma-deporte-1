@@ -13,7 +13,7 @@ import BannerSlider from './components/BannerSlider';
 import { setShopping, resetShopping } from './store/shoppingSlice';
 import { api } from './api';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchProducts } from './store/productsSlice';
+import { useGetProductsQuery } from './store/productsApi';
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Checkout from './pages/Checkout';
 import { getBannersForLanguage } from './components/bannerImages';
@@ -55,9 +55,8 @@ function App() {
   }, [navigate]);
   const { pathname } = useLocation();
   const dispatch = useDispatch();
-  const products = useSelector(state => state.products.items);
+  const { data: products = [] } = useGetProductsQuery();
   useEffect(() => {
-    dispatch(fetchProducts());
     localStorage.removeItem('currentUser');
     dispatch(checkSession());
   }, [dispatch]);

@@ -46,16 +46,23 @@
   .forbidden-badge { display: inline-flex; align-items: center; gap: 10px; border: 1px solid rgba(242,72,75,.3); color: #e54348; background: rgba(242,72,75,.08); border-radius: 99px; padding: 8px 15px; font-size: 12px; font-weight: 750; letter-spacing: .08em; margin: 0; }
   .forbidden-scene { display: block; width: min(580px, 100%); height: auto; margin: 0 auto 6px; overflow: visible; }
   .scene-outline { stroke: #17252a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-  .referee-card-arm { transform-origin: 217px 183px; animation: referee-show-card 4.6s ease-in-out infinite; }
-  .footballer-arm-left { transform-origin: 396px 181px; animation: footballer-shrug-left 4.6s ease-in-out infinite; }
-  .footballer-arm-right { transform-origin: 442px 181px; animation: footballer-shrug-right 4.6s ease-in-out infinite; }
-  .card-surprise-lines { animation: card-surprise 4.6s ease-in-out infinite; }
+  .referee-card-arm, .referee-card-forearm { transform-box: view-box; transform-origin: 0 0; }
+  .referee-card-arm { animation: referee-show-card 5.2s cubic-bezier(.45, 0, .25, 1) infinite; }
+  .referee-card-forearm { animation: referee-bend-elbow 5.2s cubic-bezier(.45, 0, .25, 1) infinite; }
+  .footballer-arm-left { transform-origin: 396px 181px; animation: footballer-shrug-left 5.2s ease-in-out infinite; }
+  .footballer-arm-right { transform-origin: 442px 181px; animation: footballer-shrug-right 5.2s ease-in-out infinite; }
+  .card-surprise-lines { animation: card-surprise 5.2s ease-in-out infinite; }
   .forbidden-footnote { font-size: 12px; color: var(--muted); margin: 20px 0 0; }
 }
 @keyframes referee-show-card {
-  0%, 12%, 100% { transform: rotate(55deg); }
-  30% { transform: rotate(-7deg); }
-  37%, 82% { transform: rotate(0); }
+  0%, 12%, 100% { transform: rotate(22deg); }
+  32% { transform: rotate(-2deg); }
+  40%, 78% { transform: rotate(0deg); }
+}
+@keyframes referee-bend-elbow {
+  0%, 16%, 100% { transform: rotate(12deg); }
+  35% { transform: rotate(-2deg); }
+  43%, 78% { transform: rotate(0deg); }
 }
 @keyframes footballer-shrug-left {
   0%, 20%, 100% { transform: rotate(-15deg); }
@@ -73,5 +80,5 @@
   .forbidden-page { padding-top: 54px; .forbidden-scene { width: min(480px, 112%); max-width: none; flex-shrink: 0; } .forbidden-footnote { max-width: 280px; line-height: 1.6; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .forbidden-page .referee-card-arm, .forbidden-page .footballer-arm-left, .forbidden-page .footballer-arm-right, .forbidden-page .card-surprise-lines { animation: none; }
+  .forbidden-page .referee-card-arm, .forbidden-page .referee-card-forearm, .forbidden-page .footballer-arm-left, .forbidden-page .footballer-arm-right, .forbidden-page .card-surprise-lines { animation: none; }
 }

@@ -1,4 +1,4 @@
-#эта страница меня заебала
+#эта страница меня заебала alembic upgrade head(для миграций-применить все недостающие миграции до последней)
 
 import json
 import os
@@ -108,7 +108,7 @@ async def login(data: UserLogin, request: Request, response: Response,
             except Exception:
                 valid = False
         else:
-
+        
             valid = secrets.compare_digest(data.password.encode(), user.password.encode())
             if valid:
                 user.password = password_hash.hash(data.password)
@@ -303,7 +303,7 @@ async def guest_order(data: GuestOrderCreate, request: Request, response: Respon
                              address=data.address, items=items, total=total)
         db.add(order)
         await db.flush()
-
+        
         await start_session(user, request, response)
         await db.commit()
     except IntegrityError:
