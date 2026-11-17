@@ -53,6 +53,7 @@ services:
       - DATABASE_URL=postgresql+asyncpg://nika:admin@database:5432/deporte_shop
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - SMTP_HOST=mailhog
       - ADMIN_USERNAME=admin
       - ADMIN_EMAIL=admin@deporte.ru
       - ADMIN_PASSWORD=admin
@@ -98,6 +99,13 @@ services:
     networks:
       - deporte_network
  # # 5. ВЫСОКОПРОИЗВОДИТЕЛЬНЫЙ КЭШ REDIS ДЛЯ ХРАНЕНИЯ СЕССИЙ АВТОРИЗАЦИИ
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - deporte_network
+
   redis:
     image: redis:alpine3.23
     container_name: deporte-preview-redis

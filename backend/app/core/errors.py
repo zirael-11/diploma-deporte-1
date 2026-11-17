@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 class AppError(HTTPException):
     status_code = status.HTTP_400_BAD_REQUEST
-    message = "Некорректный запрос урод"
+    message = "Некорректный запрос"
 
     def __init__(self, message: str | None = None, headers: dict[str, str] | None = None):
         self.message = message if message is not None else self.message
@@ -20,32 +20,32 @@ class AppError(HTTPException):
 
 class BadRequestError(AppError):
     status_code = status.HTTP_400_BAD_REQUEST
-    message = "Некорректный запрос урод"
+    message = "Некорректный запрос"
 
 
 class UnauthorizedError(AppError):
     status_code = status.HTTP_401_UNAUTHORIZED
-    message = "Войдите в аккаунт ало"
+    message = "Войдите в аккаунт"
 
 
 class ForbiddenError(AppError):
     status_code = status.HTTP_403_FORBIDDEN
-    message = "Недостаточно прав ало"
+    message = "Недостаточно прав"
 
 
 class NotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
-    message = "Товар не найден епт"
+    message = "Товар не найден"
 
 
 class ConflictError(AppError):
     status_code = status.HTTP_409_CONFLICT
-    message = "Такая запись уже существует епт"
+    message = "Такая запись уже существует"
 
 
 class InvalidDataError(AppError):
     status_code = 422
-    message = "Проверь заполнение полей лох"
+    message = "Проверьте заполнение полей"
 
 
 async def request_error_handler(request: Request, exc: StarletteHTTPException | RequestValidationError) -> JSONResponse:

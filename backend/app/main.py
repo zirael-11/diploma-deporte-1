@@ -1,5 +1,6 @@
 #эта страница меня заебала alembic upgrade head(для миграций-применить все недостающие миграции до последней)
 
+import hashlib
 import json
 import os
 import secrets
@@ -7,14 +8,16 @@ from contextlib import asynccontextmanager
 from decimal import Decimal
 
 import redis.asyncio as redis
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pwdlib import PasswordHash
+from pydantic import BaseModel, Field
 from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
+from app.registration_mail import send_registration_email, send_reset_email
 from app.core.database import get_async_db
 from app.core.errors import (BadRequestError, UnauthorizedError, ForbiddenError,
                              NotFoundError, ConflictError, InvalidDataError,
@@ -76,7 +79,7 @@ async def start_session(user, request, response):
                         samesite="lax", secure=os.getenv("COOKIE_SECURE", "false").lower() == "true")
 
 @app.post("/auth/register", response_model=UserResponse, status_code=201)
-async def register(data: UserCreateRequest, db: AsyncSession = Depends(get_async_db)):
+async def register(data: UserCreateRequest, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_async_db)):
     username, email = data.username.strip(), data.email.strip().lower()
     if not username or "@" not in email or email.startswith("@") or email.endswith("@"):
         raise InvalidDataError("Укажите логин и корректный email")
@@ -92,6 +95,7 @@ async def register(data: UserCreateRequest, db: AsyncSession = Depends(get_async
     except IntegrityError:
         await db.rollback()
         raise ConflictError("Логин или email уже зарегистрирован")
+    background_tasks.add_task(send_registration_email, email)
     return user_response(user)
 
 @app.post("/auth/login", response_model=UserResponse)
@@ -117,6 +121,72 @@ async def login(data: UserLogin, request: Request, response: Response,
         raise UnauthorizedError("Неверный логин/email или пароль")
     await start_session(user, request, response)
     return user_response(user)
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=4, max_length=128)
+
+
+@app.post("/auth/password")
+async def change_password(data: PasswordChange, user=Depends(current_user),
+                          db: AsyncSession = Depends(get_async_db)):
+    if user.password.startswith("$argon2"):
+        try:
+            valid = password_hash.verify(data.current_password, user.password)
+        except ValueError:
+            valid = False
+    else:
+        valid = secrets.compare_digest(data.current_password.encode(), user.password.encode())
+    if not valid:
+        raise BadRequestError("Текущий пароль неверный")
+    user.password = password_hash.hash(data.new_password)
+    await db.commit()
+    return {"status": "success"}
+
+
+def reset_digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+
+
+class PasswordReset(BaseModel):
+    token: str = Field(min_length=32, max_length=128)
+    new_password: str = Field(min_length=4, max_length=128)
+
+
+@app.post("/auth/password/reset-request", status_code=202)
+async def request_password_reset(data: PasswordResetRequest, request: Request,
+                                 background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_async_db)):
+    email = data.email.strip().lower()
+    allowed = await redis_client.set(f"reset-limit:{reset_digest(email)}", "1", ex=60, nx=True)
+    if allowed:
+        user = await db.scalar(select(models.User).where(models.User.email == email))
+        if user and user.is_active:
+            token = secrets.token_urlsafe(32)
+            await redis_client.setex(f"password-reset:{reset_digest(token)}", 900,
+                                     json.dumps([str(user.id), reset_digest(user.password)]))
+            origin = request.headers.get("origin")
+            if origin not in {"http://127.0.0.1:5174", "http://127.0.0.1:8080"}:
+                origin = "http://127.0.0.1:8080"
+            background_tasks.add_task(send_reset_email, email, f"{origin}/login?reset={token}")
+    return {"status": "accepted"}
+
+
+@app.post("/auth/password/reset")
+async def reset_password(data: PasswordReset, db: AsyncSession = Depends(get_async_db)):
+    saved = await redis_client.getdel(f"password-reset:{reset_digest(data.token)}")
+    if saved:
+        user_id, old_digest = json.loads(saved)
+        user = await db.scalar(select(models.User).where(models.User.id == user_id).with_for_update())
+        if user and user.is_active and secrets.compare_digest(reset_digest(user.password), old_digest):
+            user.password = password_hash.hash(data.new_password)
+            await db.commit()
+            return {"status": "success"}
+    raise BadRequestError("Ссылка недействительна или устарела")
+
 
 @app.get("/auth/me", response_model=UserResponse)
 async def me(user=Depends(current_user)):

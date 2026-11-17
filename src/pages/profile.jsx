@@ -1,9 +1,58 @@
+import '../styles/_password.scss';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutUser } from '../slices/authSlice';
 import { useShopTranslation } from '../i18n/useShopTranslation';
 import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { api } from '../api';
+
+function PasswordForm() {
+  const { t } = useShopTranslation();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState(false);
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    setMessage('');
+    setFailed(false);
+    if (fields.get('new') !== fields.get('repeat')) {
+      setFailed(true);
+      setMessage(t('Пароли не совпадают'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await api('/auth/password', { method: 'POST', body: JSON.stringify({
+        current_password: fields.get('current'), new_password: fields.get('new'),
+      }) });
+      form.reset();
+      setMessage(t('Пароль изменён'));
+    } catch (error) {
+      setFailed(true);
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <details className="password-panel">
+    <summary><span aria-hidden="true">🔒</span>{t('Сменить пароль')}</summary>
+    <form onSubmit={submit} className="password-form">
+      {[
+        ['current', 'Текущий пароль', 'current-password', 1],
+        ['new', 'Новый пароль', 'new-password', 4],
+        ['repeat', 'Повторите новый пароль', 'new-password', 4],
+      ].map(([name, label, autocomplete, min]) => <label key={name}>
+        {t(label)}
+        <input type="password" name={name} autoComplete={autocomplete} minLength={min} maxLength={128} required />
+      </label>)}
+      <button className="password-submit" type="submit" disabled={busy}>{t('Сохранить пароль')}</button>
+      {message && <p className="password-message" role={failed ? 'alert' : 'status'}>{message}</p>}
+    </form>
+  </details>;
+}
 
 function Profile() {
   const dispatch = useDispatch();
@@ -62,6 +111,8 @@ function Profile() {
               </span>
             </div>
           </div>
+
+          <PasswordForm key={currentUser.id} />
 
           {/* СТРОГО ТРЕБОВАНИЕ ДИПЛОМА: ФУНКЦИОНАЛ МОДЕРАТОРА ДЛЯ УПРАВЛЕНИЯ ЗАКАЗАМИ И КЛИЕНТАМИ */}
           {currentUser.role === 'admin' && (

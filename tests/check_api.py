@@ -13,6 +13,11 @@ import app.main as main
 
 class MemoryRedis:
     def __init__(self): self.data = {}
+    async def set(self, key, value, ex, nx):
+        if nx and key in self.data: return False
+        self.data[key] = value
+        return True
+    async def getdel(self, key): return self.data.pop(key, None)
     async def get(self, key): return self.data.get(key)
     async def setex(self, key, ttl, value): self.data[key] = value
     async def delete(self, key): self.data.pop(key, None)
@@ -60,6 +65,28 @@ async def run():
         assert (await client.post('/products',json={})).status_code in (403,422)
         assert (await client.delete('/products/1')).status_code==403
         print('PASS email login, session restoration, admin authorization')
+        await client.post('/auth/logout')
+        payload = {'current_password': 'abcd', 'new_password': 'new-test-password'}
+        assert (await client.post('/auth/password', json=payload)).status_code == 401
+        assert (await client.post('/auth/login', json={'username': 'person@example.com', 'password': 'abcd'})).status_code == 200
+        assert (await client.post('/auth/password', json={**payload, 'current_password': 'wrong'})).status_code == 400
+        assert (await client.post('/auth/password', json=payload)).status_code == 200
+        await client.post('/auth/logout')
+        assert (await client.post('/auth/login', json={'username': 'person@example.com', 'password': 'abcd'})).status_code == 401
+        assert (await client.post('/auth/login', json={'username': 'person@example.com', 'password': 'new-test-password'})).status_code == 200
+        links = []
+        main.send_reset_email = lambda email, link: links.append(link)
+        reset_url = '/auth/password/reset-request'
+        known = await client.post(reset_url, json={'email': 'person@example.com'})
+        unknown = await client.post(reset_url, json={'email': 'unknown@example.com'})
+        assert known.status_code == unknown.status_code == 202 and known.json() == unknown.json()
+        assert len(links) == 1
+        payload_reset = {'token': links[0].split('reset=')[1], 'new_password': 'new-test-password'}
+        assert (await client.post('/auth/password/reset', json=payload_reset)).status_code == 200
+        assert (await client.post('/auth/password/reset', json=payload_reset)).status_code == 400
+        print('PASS password reset and rejected reuse')
+        assert (await client.post('/auth/password', json={'current_password': 'new-test-password', 'new_password': 'abcd'})).status_code == 200
+
         shopping=await client.put('/cart',json={'product_id':'1','size':'L','quantity':3})
         assert shopping.status_code==200,shopping.text
         assert shopping.json()['cart'][0]['quantity']==3 and shopping.json()['cart'][0]['size']=='L'
