@@ -3,3 +3,7 @@ node_modules
 __pycache__
 .git
 dist
+
+# Private administrator export
+admin_account.local.json
+admin_account.local.tmp

@@ -1,5 +1,3 @@
-#эта страница меня заебала alembic upgrade head(для миграций-применить все недостающие миграции до последней)
-
 import hashlib
 import json
 import os
@@ -37,17 +35,9 @@ def user_response(user):
 @asynccontextmanager
 async def lifespan(app):
     from app.core.database import SessionLocal
+    from app.seeds.admin_account import ensure_admin
     async with SessionLocal() as db:
-        username = os.getenv("ADMIN_USERNAME", "admin")
-        existing = await db.scalar(select(models.User).where(models.User.username == username))
-        if not existing:
-            db.add(models.User(username=username, email=os.getenv("ADMIN_EMAIL", "admin@deporte.ru"),
-                               name="Администратор", role="admin",
-                               password=password_hash.hash(os.getenv("ADMIN_PASSWORD", "admin"))))
-            try:
-                await db.commit()
-            except IntegrityError:
-                await db.rollback()
+        await ensure_admin(db, password_hash)
     yield
     await redis_client.aclose()
 

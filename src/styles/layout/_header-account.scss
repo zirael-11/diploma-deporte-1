@@ -1,0 +1,51 @@
+// Имя и роль пользователя под иконкой в шапке.
+.premium-header-user-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+
+.header-user-icon-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 2px; /* Небольшой зазор между иконкой и текстом */
+}
+
+
+/* Мелкое аккуратное имя пользователя под человечком */
+.header-user-name-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  max-width: 60px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Если имя слишком длинное, оно аккуратно сократится */
+}
+
+
+/* Оранжевый цвет для админа, зеленый для обычного клиента */
+.header-user-name-label.moderator {
+  color: #e67e22 !important;
+}
+
+.header-user-name-label.user {
+  color: #2ecc71 !important;
+}
+
+
+/* Полностью отключаем старый накладывающийся бейдж роли */
+.profile-nav-wrapper .role-badge {
+  display: none !important;
+}
+
+
+/* ================= БЕГУЩАЯ СТРОКА С ПОДДЕРЖКОЙ СМЕНЫ ТЕМ ================= */
+/* Базовый контейнер бегущей строки */

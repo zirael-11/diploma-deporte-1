@@ -1,0 +1,50 @@
+// Ссылка восстановления пароля и кнопка отправки формы.
+
+
+.forgot-password-link {
+  text-align: right;
+  font-size: 12px;
+}
+
+
+.forgot-password-link span {
+  color: #888888;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+
+.forgot-password-link span:hover {
+  color: var(--text-main);
+}
+
+
+/* Главная спортивная кнопка */
+.auth-submit-btn {
+  background-color: var(--text-main);
+  color: var(--bg-main);
+  border: none;
+  padding: 14px;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.2s ease;
+}
+
+
+.auth-submit-btn:hover {
+  background-color: #2ecc71; /* Меняется на зеленый при наведении */
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+
+.auth-submit-btn:active {
+  transform: translateY(0);
+}
+
+
+/* ================= СТИЛИ ОБНОВЛЕННОГО ДВУХУРОВНЕВОГО КАТАЛОГА ================= */

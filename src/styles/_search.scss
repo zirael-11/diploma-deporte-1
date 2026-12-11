@@ -1,0 +1,34 @@
+// Страница поиска: строка запроса, разделы и результаты.
+.site-search { position: relative; isolation: isolate; min-height: 100svh; width: 100%; padding: 110px 24px 64px;
+ form { display:flex; gap:12px; margin:24px 0 40px; }
+ input { flex:1; min-width:0; padding:14px; background:var(--surface); color:var(--text-main); border:1px solid #6b7771; border-radius:8px; font:inherit; }
+ button { padding:12px 24px; border:0; border-radius:8px; background:var(--shop-green); color:#101514; font-weight:700; cursor:pointer; }
+ nav { display:flex; flex-wrap:wrap; gap:20px; margin:24px 0; }
+ a { color:var(--text-main); }
+ a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid var(--shop-green); outline-offset:3px; }
+ &__results { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px;
+ a { display:flex; flex-direction:column; gap:12px; padding:16px; background:var(--surface); border:1px solid #66716b; border-radius:10px; text-decoration:none; }
+ img { width:100%; height:230px; object-fit:contain; }
+ strong { color:var(--shop-green); }
+ }
+}
+
+// Поле повёрнуто горизонтально средствами CSS; исходное фото сохранено.
+.site-search::before {
+ content: ''; position: fixed; z-index: -2; pointer-events: none;
+ left: 50vw; top: 50svh; width: 100svh; height: 100vw;
+ background: url('/images/search-football.jpg') center / 100% 100% no-repeat;
+
+ transform: translate(-50%, -50%) rotate(90deg);
+}
+.site-search::after {
+ content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+ background: rgba(8, 17, 12, .78);
+}
+.site-search__content { max-width: 1112px; margin: 0 auto; }
+.light-theme .site-search::after { background: rgba(248, 251, 248, .84); }
+@media (max-width: 600px) {
+ .site-search { padding: 40px 16px; }
+ .site-search form { flex-wrap: wrap; }
+ .site-search form button { flex: 1 0 100%; }
+}

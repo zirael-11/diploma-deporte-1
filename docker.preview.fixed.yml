@@ -137,7 +137,7 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-    command: python -m app.seed_catalog
+    command: python -m app.seeds.seed_catalog
     networks:
       - deporte_network
 

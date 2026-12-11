@@ -1,0 +1,33 @@
+// Актуальные цвета тем, шрифты элементов и видимый фокус.
+
+
+.dark-theme {
+
+  --bg-main: #101214; --bg-navbar: #171a1d; --surface: #1c2023; --surface-alt: #252b2f;
+
+  --text-main: #f5f5f7; --muted: #b7bdc5; --border-color: #343b42;
+
+  --shop-green: #38d76a; --action-bg: #15803d; --action-hover: #166534;
+
+  --success-text: #38d76a; --accent-text: #38d76a;
+
+}
+
+.light-theme {
+
+  --bg-main: #fff; --bg-navbar: #fff; --surface: #fff; --surface-alt: #f5f5f7;
+
+  --text-main: #1c2023; --muted: #606773; --border-color: #e0e1e4;
+
+  --shop-green: #15803d; --action-bg: #15803d; --action-hover: #166534;
+
+  --success-text: #15803d; --accent-text: #15803d;
+
+}
+
+.app-container { font-family: Inter, sans-serif; }
+
+button, input, select, textarea { font: inherit; }
+
+button:focus-visible, a:focus-visible { outline: 2px solid var(--shop-green); outline-offset: 4px; }
+

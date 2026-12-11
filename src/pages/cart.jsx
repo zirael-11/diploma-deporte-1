@@ -29,7 +29,6 @@ function Cart({ cartItems = [], updateCartItem, busy }) {
 
       {cartItems.length === 0 ? (
         <div className="empty-cart-message" style={{ textAlign: 'center', padding: '60px 0', opacity: 0.5 }}>
-          <span style={{ fontSize: '48px', display: 'block', marginBottom: '20px' }}>🛒</span>
           <h3>{t("Ваша корзина пуста,чувак")}</h3>
           <p>{t("Перейдите в каталог, чтобы добавить спортивные товары сюды.")}</p>
         </div>
@@ -68,7 +67,7 @@ function Cart({ cartItems = [], updateCartItem, busy }) {
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span className="product-card-category-tag" style={{ margin: 0, fontSize: '12px', opacity: 0.5 }}>{t("РАЗМЕР:")} {item.size || 'M'}</span>
                     <h4 style={{ fontSize: '15px', fontWeight: '700', margin: 0 }}>{productText(item, 'title')}</h4>
-                    <span style={{ fontSize: '16px', fontWeight: '900', color: '#2ecc71', marginTop: '6px' }}>{formatMoney(item.price_num ?? item.priceNum)}</span>
+                    <span style={{ fontSize: '16px', fontWeight: '900', color: 'var(--shop-green)', marginTop: '6px' }}>{formatMoney(item.price_num ?? item.priceNum)}</span>
                   </div>
 
                   {/* Блок изменения количества */}
@@ -93,13 +92,13 @@ function Cart({ cartItems = [], updateCartItem, busy }) {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', opacity: 0.7 }}>
                 <span>{t("Доставка:")}</span>
-                <strong style={{ color: '#2ecc71' }}>{t("Бесплатно")}</strong>
+                <strong style={{ color: 'var(--shop-green)' }}>{t("Бесплатно")}</strong>
               </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '16px', fontWeight: 700 }}>{t("Общая сумма:")}</span>
-              <span style={{ fontSize: '24px', fontWeight: 900, color: '#2ecc71' }}>{formatMoney(totalPriceNum)}</span>
+              <span style={{ fontSize: '24px', fontWeight: 900, color: 'var(--shop-green)' }}>{formatMoney(totalPriceNum)}</span>
             </div>
             <Link to="/checkout" style={{ textDecoration: 'none', width: '100%', display: 'block' }}>
               <button 

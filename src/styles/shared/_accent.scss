@@ -1,0 +1,3 @@
+// Единый зелёный акцент и цвет счётчиков шапки.
+ .app-container { --shop-green: #2ecc71; }
+.app-container .cart-badge { background-color: var(--shop-green); }

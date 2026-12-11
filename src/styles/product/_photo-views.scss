@@ -1,0 +1,13 @@
+// Переключатели передней и задней фотографии товара.
+.product-image-side .product-photo-views {
+  display: flex; justify-content: center; gap: 12px; margin-top: 20px;
+  button { display: grid; justify-items: center; gap: 6px; width: min(140px, 45%); padding: 8px;
+    border: 2px solid #ddd; border-radius: 8px; background: #fff; color: #171b1a; cursor: pointer;
+    &[aria-pressed="true"] { border-color: #20965f; }
+    &:focus-visible { outline: 3px solid #20965f; outline-offset: 3px; }
+    img { height: 76px; width: 76px; object-fit: contain; }
+    span { font-size: 13px; }
+  }
+}
+
+// Catalog pagination: direct jumps to both ends, with a compact mobile layout.

@@ -1,0 +1,30 @@
+// Адаптивные правила шапки, каталога, карточек и страницы товара.
+@media (max-width: 1100px) { .main-header { gap: 16px; padding-inline: 20px; .header-left { gap: 20px; } .header-right { gap: 8px; } .phone-container { display: none; } } .flex-layout-catalog { gap: 24px; padding-inline: 20px; } .catalog-sidebar-filters { width: 200px !important; min-width: 200px !important; } }
+
+@media (max-width: 992px) { .main-header { position: relative; flex-direction: row; flex-wrap: wrap; .header-right { flex-wrap: nowrap; } } .flex-layout-catalog, .product-page-container { padding-top: 32px; } .products-grid-container.grid-4-columns, .home-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .product-page-container .product-main-layout { gap: 24px; } }
+
+@media (max-width: 700px) {
+
+  .main-header { padding: 6px 16px; .header-left { width: 100%; justify-content: space-between; } .header-right { width: 100%; justify-content: space-between; margin: 0; } }
+
+  .flex-layout-catalog { flex-direction: column !important; padding: 24px 16px 40px; }
+
+  .catalog-sidebar-filters { width: 100% !important; min-width: 0 !important; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; .sidebar-filter-section { margin: 0; } .reset-all-filters-btn-premium { align-self: end; } }
+
+  .catalog-main-content-right { width: 100%; }
+
+  .products-grid-container.grid-4-columns, .home-products-grid { gap: 12px; }
+
+  .product-item-card { padding: 10px; .product-card-current-price { font-size: 17px; } .product-card-item-title { font-size: 14px; line-height: 20px; } .product-card-fav-btn { top: 10px; right: 10px; } }
+
+  .catalog-admin-form > div { grid-template-columns: 1fr !important; }
+
+  .product-page-container { padding: 24px 16px 40px; .product-main-layout { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+
+}
+
+@media (max-width: 380px) { .products-grid-container.grid-4-columns, .home-products-grid { grid-template-columns: 1fr !important; } .catalog-sidebar-filters { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) { .product-item-card, .language-chevron { transition: none; } }
+
+

@@ -1,0 +1,23 @@
+// Актуальное оформление шапки, каталога и переключателя темы.
+.main-header {
+
+  min-height: 60px; padding: 4px 32px; gap: 24px; background: var(--bg-navbar);
+
+  .header-left { gap: 32px; flex-shrink: 0; }
+
+  .header-right { margin-left: auto; gap: 16px; }
+
+  .brand-logo { display: flex; align-items: center; gap: 10px; color: var(--text-main); text-decoration: none; font-size: 24px; letter-spacing: 1px; img { filter: var(--icon-filter); } }
+
+  .catalog-btn { border: 1px solid var(--border-color); background: var(--surface-alt); border-radius: 8px; min-height: 40px; padding: 8px 16px; letter-spacing: 0; &:hover { background: var(--action-bg); border-color: var(--action-bg); color: #fff; } }
+
+  .theme-toggle-btn { min-width: 44px; min-height: 44px; justify-content: center; .theme-icon-img { width: 32px; height: 32px; } }
+
+  .header-user-name-label.admin { color: var(--shop-green) !important; }
+
+  .cart-badge { background: var(--action-bg); color: #fff; }
+
+}
+
+.main-header-home { position: relative; flex-shrink: 0; }
+

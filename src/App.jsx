@@ -1,3 +1,4 @@
+import SiteSearch from './pages/SiteSearch';
 import Forbidden from './pages/Forbidden';
 import NotFound from './pages/NotFound';
 import ClubShowcase from './components/ClubShowcase';
@@ -26,8 +27,6 @@ import search from './assets/icons/search.svg';
 import sunIcon from './assets/icons/sun.svg';
 import moonIcon from './assets/icons/moon.svg';
 import userIcon from './assets/icons/user.svg';
-
-
 
 import Catalog from './pages/catalog';
 import Profile from './pages/profile';
@@ -202,7 +201,7 @@ function App() {
             <img src={phone} alt={t("Телефон")} className="phone-icon" />
             <a href="tel:89181141728" className="phone-number">8 (918) 114-17-28</a>
           </div>
-          <button className="nav-icon-btn" onClick={() => navigate('/catalog')}>
+          <button className="nav-icon-btn" onClick={() => navigate('/search')} aria-label={t('siteSearch')}>
             <img src={search} alt={t("Поиск")} className="custom-icon" />
           </button>
 
@@ -220,7 +219,7 @@ function App() {
 
           <button className="nav-icon-btn cart-btn" onClick={() => navigate('/favorites')}>
             <img src={heart} alt={t("Избранное")} className="custom-icon" />
-            {favorites.length > 0 && <span className="cart-badge" style={{ backgroundColor: '#2ecc71' }}>{favorites.length}</span>}
+            {favorites.length > 0 && <span className="cart-badge" >{favorites.length}</span>}
           </button>
           <button className="nav-icon-btn cart-btn" onClick={() => navigate('/cart')}>
             <img src={cart} alt={t("Корзина")} className="custom-icon" />
@@ -232,6 +231,7 @@ function App() {
       <div className="page-content-wrapper">
         {(authError || sessionError) && <p className="auth-error" role="alert">{authError || sessionError}</p>}
         <Routes>
+          <Route path="/search" element={<SiteSearch />} />
           <Route path="/" element={HomePage()} />
           <Route path="/catalog" element={<Catalog favorites={favorites} toggleFavorite={toggleFavorite} addToCart={addToCart} currentUser={currentUser} />} />
           <Route path="/favorites" element={<Favorites favorites={favorites} toggleFavorite={toggleFavorite} addToCart={addToCart} />} />

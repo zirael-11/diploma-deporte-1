@@ -12,10 +12,10 @@ WORKDIR /app
 # Создаем пользователя и группу appuser (требование преподавателя)
 RUN groupadd -g 1000 appgroup && useradd -u 1000 -g appgroup -s /bin/sh appuser
 
-# Устанавливаем Poetry напрямую через pip
+# Устанавливаю Poetry напрямую через pip
 RUN pip install --no-cache-dir "poetry==$POETRY_VERSION"
 
-# Копируем конфигурационные файлы Poetry
+# Копия конфигурационных файлов Poetry
 COPY pyproject.toml poetry.lock* ./
 
 # ЭТАП 2: Сборщик зависимостей 

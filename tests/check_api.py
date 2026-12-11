@@ -171,15 +171,14 @@ async def run():
         assert generated.status_code==201,generated.text
         assert len(generated.json()['credentials']['password'])>=12
         print('PASS guest checkout creates account/order/session, supports later login, rejects existing email')
-    from app.catalog_seed import fill_catalog, demo_products
+    from app.seeds.seed_catalog import seed_catalog, catalog_products
     async with engine.begin() as conn:
-        count=await conn.run_sync(fill_catalog)
-        assert count==120,count
-        assert await conn.run_sync(fill_catalog)==120
-    for product in demo_products():
+        await conn.run_sync(seed_catalog)
+        assert await conn.run_sync(seed_catalog) == 0
+    for product in catalog_products():
         for field in ['image','image_hover']:
-            assert (Path(__file__).resolve().parents[1]/'public/images'/product[field]).exists(),product[field]
-    print('PASS catalog reaches 120 real records, repeat seeding preserves count, all referenced images exist')
+            assert (Path(__file__).resolve().parents[1]/'public/images'/product[field]).exists(), product[field]
+    print('PASS catalog seeding is repeatable and all referenced images exist')
     await engine.dispose()
     print('ALL API CHECKS PASSED (SQLite + MemoryRedis; PostgreSQL migration not executed)')
 

@@ -1,11 +1,16 @@
+import AuthLayout from '../components/AuthLayout';
+import './RegisterSuccess.scss';
 import { useShopTranslation } from '../i18n/useShopTranslation';
 import { api } from '../api';
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 
 function Register() {
-  const { t, productText, formatMoney } = useShopTranslation();
-  const navigate = useNavigate();
+  const { t } = useShopTranslation();
+  const [success, setSuccess] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const successTitle = useRef(null);
+  useEffect(() => { if (success) successTitle.current?.focus(); }, [success]);
   const [login, setLogin] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,26 +18,40 @@ function Register() {
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setError('');
 
     if (!login || !email || !password) {
       return setError(t("Пожалуйста, заполните все обязательные поля!"));
     }
 
+    setBusy(true);
     try {
       await api('/auth/register', { method: 'POST', body: JSON.stringify({ username: login, email, password }) });
 
-      alert(t("Регистрация прошла успешно! Теперь вы можете войти."));
-      navigate('/login'); // Перенаправляем на страницу входа
+      setPassword('');
+      setSuccess(true);
 
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBusy(false);
     }
   };
-/*шел меясяц работы над дипломом,пью колу и прописываю регистрацию*/
+  if (success) return (
+    <main className="registration-success">
+      <section aria-labelledby="registration-success-title">
+        <div className="registration-success__check" aria-hidden="true">✓</div>
+        <p className="registration-success__brand">DEPORTE</p>
+        <h1 id="registration-success-title" ref={successTitle} tabIndex={-1}>{t('registrationSuccessTitle')}</h1>
+        <p>{t('registrationSuccessBody')}</p>
+        <Link className="registration-success__login" to="/login">{t('registrationSuccessLogin')}</Link>
+        <Link className="registration-success__catalog" to="/catalog">{t('registrationSuccessCatalog')}</Link>
+      </section>
+    </main>
+  );
   return (
-    <div style={{ padding: '140px 40px', color: 'var(--text-main)', maxWidth: '450px', margin: '0 auto' }}>
-      <div style={{ backgroundColor: 'var(--surface)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
+    <AuthLayout>
         <h2 style={{ fontSize: '26px', fontWeight: 900, marginBottom: '25px', letterSpacing: '1px', textAlign: 'center' }}>{t("РЕГИСТРАЦИЯ")}</h2>
         
         {error && <div style={{ color: '#e74c3c', backgroundColor: 'rgba(231,76,60,0.1)', padding: '12px', borderRadius: '6px', marginBottom: '20px', fontSize: '14px', border: '1px solid #e74c3c' }}>{error}</div>}
@@ -53,7 +72,7 @@ function Register() {
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={{ width: '100%', padding: '12px', backgroundColor: 'var(--surface-alt)', border: '1px solid var(--border-color)', color: 'var(--text-main)', borderRadius: '6px' }} />
           </div>
 
-          <button type="submit" style={{ width: '100%', padding: '15px', backgroundColor: '#2ecc71', color: 'var(--text-main)', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
+          <button type="submit" disabled={busy} aria-busy={busy} style={{ width: '100%', padding: '15px', backgroundColor: '#2ecc71', color: 'var(--text-main)', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
             {t("СОЗДАТЬ АККАУНТ")}
           </button>
         </form>
@@ -61,8 +80,7 @@ function Register() {
         <p style={{ marginTop: '25px', textAlign: 'center', opacity: 0.6, fontSize: '14px' }}>
           {t("Уже есть аккаунт?")} <Link to="/login" style={{ color: '#e67e22', textDecoration: 'underline' }}>{t("Войти")}</Link>
         </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
 

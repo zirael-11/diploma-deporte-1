@@ -1,0 +1,125 @@
+// Личный кабинет: статусы, роль и выход из аккаунта.
+.premium-profile-cabinet-container {
+  max-width: 420px;
+  width: 100%;
+  margin: 140px auto 60px auto;
+  padding: 0 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Все тексты выравниваем строго по левому краю */
+}
+
+
+.premium-cabinet-subtitle {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  opacity: 0.4;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+
+.premium-cabinet-badge-row {
+  margin-bottom: 30px;
+}
+
+
+/*текстовый бейдж роли */
+.premium-status-badge-indicator {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.premium-status-badge-indicator.moderator {
+  color: #e67e22; /*оранжевый цвет админа */
+}
+
+.premium-status-badge-indicator.user {
+  color: #2ecc71; /* Футбольный зеленый цвет юзера */
+}
+
+
+/* Блок со статусами системы */
+.premium-cabinet-info-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 25px 0;
+  margin-bottom: 35px;
+}
+
+
+.premium-info-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+
+.info-dot-bullet {
+  opacity: 0.3;
+  font-size: 16px;
+}
+
+
+.info-label-text {
+  opacity: 0.6;
+  margin-right: 4px;
+}
+
+
+.info-value-status-active {
+  color: #2ecc71;
+  font-weight: 700;
+}
+
+
+.info-value-text-bold {
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+
+/* МИНИМАЛИСТИЧНАЯ КНОПКА ВЫХОДА С КРАСНЫМ АКЦЕНТОМ ПРИ НАВЕДЕНИИ */
+.premium-cabinet-logout-btn {
+  width: 100%;
+  height: 48px;
+  background-color: #111111; /* Строгая темная основа */
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;       /*  овальная форма по стилистике */
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+
+/* Адаптация кнопки под светлую тему */
+.light-theme .premium-cabinet-logout-btn {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #111111;
+}
+
+
+/* Эффект аккуратного наведения */
+.premium-cabinet-logout-btn:hover {
+  background-color: #ff4d4d !important; /* При наведении мягко окрашивается в красный */
+  color: #ffffff !important;
+  border-color: #ff4d4d !important;
+  box-shadow: 0 4px 15px rgba(255, 77, 77, 0.25);
+  transform: translateY(-1px);
+}
+
+

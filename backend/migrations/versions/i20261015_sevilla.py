@@ -1,4 +1,4 @@
-"""Reserved historical revision. Product data is loaded by app.seed_catalog."""
+"""Reserved historical revision. Product data is loaded by app.seeds.seed_catalog."""
 revision = 'i20261015'
 down_revision = 'h20261015'
 branch_labels = depends_on = None

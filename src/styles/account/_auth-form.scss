@@ -1,0 +1,163 @@
+// Оформление формы авторизации и регистрации.
+.premium-auth-container {
+    background-color: #141414 !important; /* Плотный графитовый цвет в темной теме */
+    color: #ffffff !important;
+    border: 1px solid #262626 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+    padding: 35px 30px !important; /* Ровные отступы вокруг полей */
+    max-width: 420px !important;
+    margin: 0 auto 60px auto !important; /* Центрируем и убираем лишнее растяжение */
+    height: auto !important; /* Убираем бесконечную длину вниз! */
+}
+
+
+.premium-auth-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  text-align: left;
+  /* Цвет заголовка автоматически подстраивается под тему приложения */
+  color: var(--text-main);
+}
+
+
+.premium-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+
+.premium-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+.premium-input-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: left;
+}
+
+
+/* Красная звездочка обязательных полей строго по макету */
+.required-star {
+  color: #ff6b6b;
+  margin-left: 2px;
+}
+
+
+/* АДАПТИВНЫЕ ПОЛЯ ВВОДА: Меняют цвет рамок и фона в зависимости от темы */
+.premium-input-group input {
+  width: 100%;
+  height: 48px;
+  border-radius: 10px; /* Аккуратное закругление по макету */
+  padding: 0 16px;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease-in-out;
+  
+  /* Дефолтные настройки для ТЁМНОЙ ТЕМЫ */
+  background-color: #252e3d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+
+/* Настройки полей для СВЕТЛОЙ ТЕМЫ (как на моем скриншоте) */
+.light-theme .premium-input-group input {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #1a202c;
+}
+
+
+/* Мягкая подсветка поля при клике */
+.premium-input-group input:focus {
+  border-color: #2ecc71;
+  box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.2);
+}
+
+
+/* Специфический фикс для поля даты */
+.date-input-fix {
+  font-family: inherit;
+}
+
+
+/* Контейнер для полей паролей с глазком */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+
+.eye-icon-mock {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.4;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+
+/* ЧЁРНАЯ СТРОГАЯ КНОПКА ВО ВСЮ ШИРИНУ ПО МАКЕТУ */
+.premium-submit-btn {
+  width: 100%;
+  height: 50px;
+  background-color: #111111; /* Строгий черный цвет */
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.2s;
+}
+
+
+/* На светлой теме кнопка остается черной, на темной — делаем её чуть контрастнее */
+.dark-theme .premium-submit-btn {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+
+.premium-submit-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+
+/* Нижний текст со ссылкой */
+.premium-auth-footer-text {
+  margin-top: 25px;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0.7;
+  color: var(--text-main);
+}
+
+
+/* Фиолетовая аккуратная ссылка переключения окон */
+.purple-link-btn {
+  color: #9b5de5; /* Мягкий фиолетовый оттенок с макета */
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 5px;
+  text-decoration: none;
+}
+
+.purple-link-btn:hover {
+  text-decoration: underline;
+}
+
+
+/* ================= СТИЛИ ЛИЧНОГО КАБИНЕТА ================= */

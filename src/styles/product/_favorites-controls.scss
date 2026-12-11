@@ -1,0 +1,71 @@
+// Кнопки избранного в карточке и окне товара.
+.product-card-image-wrapper {
+  position: relative;
+}
+
+
+/* Кнопка-сердечко на витрине */
+.product-card-fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(31, 40, 51, 0.7);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease-in-out;
+  backdrop-filter: blur(4px);
+}
+
+
+.product-card-fav-btn:hover {
+  transform: scale(1.1);
+  color: #ff4d4d;
+}
+
+
+/* Активное состояние сердечка (когда товар в избранном) */
+.product-card-fav-btn.active, .modal-fav-inline-btn.active {
+  background-color: #ff4d4d !important;
+  border-color: #ff4d4d !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(255, 77, 77, 0.3);
+}
+
+
+/* Сердечко в модальном окне */
+.modal-fav-inline-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+
+.modal-fav-inline-btn:hover {
+  color: #ff4d4d;
+  background-color: rgba(255, 77, 77, 0.1);
+}
+
+
+
+
+/* ================= ФИНАЛЬНЫЕ СТИЛИ БОКОВОЙ ПАНЕЛИ ФИЛЬТРОВ ================= */
+
+/* Настройки отступов для заголовков внутри разделов */

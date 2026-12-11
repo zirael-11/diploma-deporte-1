@@ -1,3 +1,7 @@
 .venv
 __pycache__
 *.pyc
+
+# Private administrator export
+admin_account.local.json
+admin_account.local.tmp

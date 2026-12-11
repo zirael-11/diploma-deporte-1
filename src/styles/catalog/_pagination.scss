@@ -1,0 +1,26 @@
+// Пагинация: начало, назад, номер страницы, вперёд и конец.
+.pagination-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 30px;
+  button {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    &:disabled { opacity: .45; cursor: default; }
+  }
+  .pagination-position { font-weight: 700; color: var(--text-main); white-space: nowrap; }
+}
+@media (max-width: 600px) {
+  .pagination-wrapper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    .pagination-position { grid-column: 1 / -1; grid-row: 1; text-align: center; }
+    button { padding: 8px 4px; font-size: 12px; }
+  }
+}

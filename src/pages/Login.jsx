@@ -1,3 +1,4 @@
+import AuthLayout from '../components/AuthLayout';
 import '../styles/_password.scss';
 import { api } from '../api';
 import { useShopTranslation } from '../i18n/useShopTranslation';
@@ -50,7 +51,7 @@ function PasswordRecovery({ token, onBack }) {
 }
 
 function Login() {
-  const { t, productText, formatMoney } = useShopTranslation();
+  const { t } = useShopTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const token = params.get("reset");
@@ -79,8 +80,7 @@ function Login() {
   };
 
   return (
-    <div style={{ padding: '140px 40px', color: 'var(--text-main)', maxWidth: '450px', margin: '0 auto' }}>
-      <div style={{ backgroundColor: 'var(--surface)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
+    <AuthLayout>
         {recovering || token ? <PasswordRecovery key={token || 'request'} token={token}
           onBack={() => { setRecovering(false); setParams({}, { replace: true }); }} /> : <>
         <h2 style={{ fontSize: '26px', fontWeight: 900, marginBottom: '25px', letterSpacing: '1px', textAlign: 'center' }}>{t("ВХОД В АККАУНТ")}</h2>
@@ -108,8 +108,7 @@ function Login() {
           {t("Ещё нет профиля?")} <Link to="/register" style={{ color: '#2ecc71', textDecoration: 'underline' }}>{t("Зарегистрироваться")}</Link>
         </p>
         </>}
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
 

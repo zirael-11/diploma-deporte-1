@@ -1,0 +1,151 @@
+// Элементы фильтров: заголовки, галочки, прокрутка и сброс.
+.sidebar-filter-section h4 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+
+/* Вертикальные списки опций */
+.filter-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* Ограничение высоты со скроллом для длинных списков (Страны, Клубы) */
+.scrollable-options {
+  max-height: none !important; /* Убираем ограничение по высоте */
+  overflow-y: visible !important; /* Отключаем появление скролла */
+  padding-right: 0;
+}
+
+
+.scrollable-options::-webkit-scrollbar {
+  display: none !important;
+}
+
+
+.scrollable-options::-webkit-scrollbar-thumb {
+  display: none !important;
+}
+
+
+/* Кастомные чекбоксы (Строго по моему макету) */
+.filter-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+
+/* Скрываю стандартный инпут */
+.filter-checkbox-label input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+
+/*аккуратный квадратный чекбокс */
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-color);
+  background-color: rgba(255, 255, 255, 0.02);
+  border-radius: 4px;
+  position: relative;
+  transition: all 0.2s ease-in-out;
+}
+
+
+/* Состояние при клике (активация) */
+.filter-checkbox-label input:checked ~ .custom-checkbox {
+  background-color: #2ecc71; /* Зелёный футбольный цвет */
+  border-color: #2ecc71;
+}
+
+
+/* Птичка внутри кастомного чекбокса */
+.custom-checkbox::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  display: none;
+}
+
+.filter-checkbox-label input:checked ~ .custom-checkbox::after {
+  display: block;
+}
+
+
+/*закруглённая кнопка сброса с круговой стрелочкой */
+.reset-all-filters-btn-premium {
+  width: 100%;
+  background-color: #111111; /* Чёрный строгий фон по макету */
+  color: #ffffff;            /* Белые буквы */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 20px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 25px;       /* Закруглённая овальная форма по макету */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s ease-in-out;
+  margin-top: 15px;
+}
+
+
+/* Адаптация кнопки под светлую тему */
+.light-theme .reset-all-filters-btn-premium {
+  background-color: #222222;
+  color: #ffffff;
+}
+
+
+/* Иконка круговой стрелочки */
+.refresh-icon-svg {
+  font-size: 16px;
+  font-weight: bold;
+  display: inline-block;
+  transition: transform 0.4s ease;
+}
+
+
+/* Эффект наведения мышки на кнопку сброса */
+.reset-all-filters-btn-premium:hover {
+  background-color: #000000;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+
+/* Анимация: при наведении мыши стрелочка делает полный оборот */
+.reset-all-filters-btn-premium:hover .refresh-icon-svg {
+  transform: rotate(-360deg);
+}
+
+
+
+
+
+
+/* ================= СТИЛИ КАСCТОМНОГО УВЕДОМЛЕНИЯ О ДОБАВЛЕНИИ ================= */

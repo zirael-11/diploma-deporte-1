@@ -1,0 +1,7 @@
+// Пустой каталог, добавление товара и кнопки пагинации.
+.catalog-empty { padding: 40px 0; color: var(--muted); }
+
+.catalog-admin-form { background: var(--surface-alt) !important; h3 { color: var(--shop-green) !important; font-size: 16px; } input, select { background: var(--surface) !important; border-color: var(--border-color) !important; } button { background: var(--action-bg) !important; color: #fff !important; } }
+
+.pagination-wrapper button { background: var(--surface-alt) !important; border: 1px solid var(--border-color) !important; color: var(--text-main) !important; &:not(:disabled):hover { background: var(--action-bg) !important; color: #fff !important; } &:disabled { cursor: default; } }
+

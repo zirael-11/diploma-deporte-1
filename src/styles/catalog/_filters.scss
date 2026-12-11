@@ -1,0 +1,45 @@
+// Актуальное оформление каталога, фильтров и сетки.
+.flex-layout-catalog { max-width: 1600px; padding: 112px 32px 64px; gap: 32px; }
+
+.catalog-sidebar-filters {
+
+  width: 224px !important; min-width: 224px !important; padding: 0; position: static !important; max-height: none !important; overflow: visible !important;
+
+  border: none; background: transparent; border-radius: 0;
+
+  .sidebar-filter-section { margin-bottom: 32px; padding: 0; border: 0; }
+
+  h4 { font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: 1; margin-bottom: 16px; }
+
+  .filter-options-list { gap: 8px; }
+
+  .filter-radio-label, .filter-checkbox-label { position: relative; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 400; min-height: 24px; }
+
+  input[type='radio'], input[type='checkbox'] { display: block !important; position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
+
+  input:focus-visible + span { outline: 2px solid var(--shop-green); outline-offset: 3px; }
+
+  .custom-radio, .custom-checkbox { width: 24px; height: 24px; flex: 0 0 24px; border: none; background-color: transparent; background-size: contain; }
+
+  .custom-radio { background-image: url('../../assets/design/radio-empty.svg'); }
+
+  input:checked + .custom-radio { background-image: url('../../assets/design/radio-checked.svg'); }
+
+  .custom-checkbox { width: 22px; height: 22px; flex-basis: 22px; border: 1px solid #d4d5da; border-radius: 3px; background-image: none; background-color: var(--surface); margin: 1px; }
+
+  input:checked + .custom-checkbox { background-image: url('../../assets/design/checkbox-checked.svg'); background-size: contain; border: none; }
+
+  .custom-checkbox::after { content: none; display: none; }
+
+  .filter-show-all { color: var(--shop-green); font-size: 14px; font-weight: 500; background: transparent; border: 0; padding: 0; margin-top: 10px; cursor: pointer; }
+
+  .reset-all-filters-btn-premium { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; background: #101010; color: #fff; border: 0; border-radius: 8px; padding: 12px; font-size: 14px; letter-spacing: 0; }
+
+}
+
+.dark-theme .catalog-sidebar-filters { .custom-radio { filter: invert(1); border: 1px solid #9699a3; border-radius: 50%; } .custom-checkbox { border-color: #626a75; } input:checked + .custom-checkbox { filter: invert(1); } }
+
+.catalog-main-content-right { width: auto; min-width: 0; }
+
+.products-grid-container.grid-4-columns, .home-products-grid { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px; }
+

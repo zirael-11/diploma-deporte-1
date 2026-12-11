@@ -1,0 +1,30 @@
+.legends-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1200px, calc(100% - 32px));
+  margin: 32px auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  background: #07100d;
+  color: #fff;
+  &__image { width: 100%; height: 100%; object-fit: cover; display: block; animation: legends-camera 16s ease-in-out infinite alternate; }
+  &__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.24), transparent 40%, rgba(0,0,0,.72)); pointer-events: none; }
+  &__copy { position: absolute; inset: auto 32px 28px; animation: legends-reveal 1.2s ease-out both; }
+  &__eyebrow { margin: 0 0 4px; font-size: 11px; letter-spacing: .24em; font-weight: 600; }
+  h2 { margin: 0; font-size: clamp(36px, 7vw, 88px); line-height: 1; letter-spacing: -.05em; color: #fff; }
+  a { display: inline-flex; gap: 24px; align-items: center; margin-top: 16px; padding: 12px 20px; border-radius: 8px; background: #27ae60; color: #fff; font-weight: 700; text-decoration: none; min-height: 44px; box-sizing: border-box; }
+  a:hover { background: #208b4e; }
+  a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+}
+@keyframes legends-camera { from { transform: scale(1); } to { transform: scale(1.055); } }
+@keyframes legends-reveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  .legends-hero { margin: 20px auto; border-radius: 14px; aspect-ratio: 4 / 3;
+    &__image { object-position: center; }
+    &__copy { inset: auto 16px 16px; }
+    &__eyebrow { font-size: 9px; }
+    a { margin-top: 10px; padding: 10px 14px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .legends-hero__image, .legends-hero__copy { animation: none; } }

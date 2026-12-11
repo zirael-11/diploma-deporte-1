@@ -1,0 +1,60 @@
+// Всплывающее уведомление о добавлении товара.
+.custom-toast-notification {
+  position: fixed;
+  bottom: 30px;
+  right: -400px; /* Изначально спрятано за правым краем экрана */
+  background-color: #1f2833;
+  color: #ffffff;
+  border-left: 4px solid #2ecc71; /* Яркая футбольная зеленая полоса слева */
+  border-radius: 6px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  z-index: 9999; /* Всегда поверх абсолютно всех модальных окон */
+  transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Плавный вылет с эффектом пружины */
+}
+
+
+/* Принудительная подстройка под светлую тему */
+.light-theme .custom-toast-notification {
+  background-color: #ffffff;
+  color: #111111;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Класс, который активирует анимацию вылета на экран */
+.custom-toast-notification.show {
+  right: 30px; /* Окно плавно вылетает и встает в 30px от правого нижнего угла */
+}
+
+
+.toast-success-icon {
+  background-color: rgba(46, 204, 113, 0.1);
+  color: #2ecc71;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+
+.toast-message-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+
+
+
+
+
+/* ================= КРАСИВЫЕ СТИЛИ ДВУХВКЛАДОЧНОЙ РЕГИСТРАЦИИ ================= */

@@ -1,4 +1,4 @@
-"""Persistent favorites and cart. Catalog data is loaded by app.seed_catalog."""
+"""Persistent favorites and cart. Catalog data is loaded by app.seeds.seed_catalog."""
 from alembic import op
 import sqlalchemy as sa
 from app.models import Base

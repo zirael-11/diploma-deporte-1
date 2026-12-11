@@ -1,0 +1,42 @@
+// Завершающие настройки заголовка и светлой темы форм.
+.premium-auth-title {
+    margin-top: 40px !important;
+    margin-bottom: 25px !important;
+    text-align: center !important;
+    color: var(--text-main) !important;
+    transition: color 0.3s ease;
+}
+
+
+/* 🎯 ПРИНУДИТЕЛЬНАЯ ПОДСТРОЙКА ДЛЯ СВЕТЛОЙ ТЕМЫ САЙТА */
+.light-theme .premium-auth-container,
+.light .premium-auth-container {
+    background-color: #ffffff !important; /* Белоснежная карточка */
+    border: 1px solid #e0e0e0 !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08) !important;
+    color: #111111 !important;
+}
+
+
+/* Корректируем заголовок «Регистрация» в светлой теме */
+.light-theme .premium-auth-title,
+.light .premium-auth-title {
+    color: #111111 !important; /* Четкий черный текст названия */
+}
+
+
+/* Корректируем нижний текст со ссылкой переключения окон */
+.light-theme .premium-auth-footer-text,
+.light .premium-auth-footer-text {
+    color: #555555 !important;
+}
+
+
+.light-theme .premium-input-group label,
+.light .premium-input-group label {
+    color: #333333 !important; /* Темно-серые аккуратные буквы */
+}
+
+
+
+/* ================= СТИЛИ ИМЕНИ ПОЛЬЗОВАТЕЛЯ В ШАПКЕ САЙТА ================= */
